@@ -38,3 +38,17 @@ def get_sent(user_email: str) -> list:
 def get_received(store_name: str) -> list:
     """Requests directed at this store as the supplying store."""
     return [r for r in _load() if r.get("from_store") == store_name]
+
+
+def cancel_request(ticket_id: str) -> bool:
+    """Mark a transfer request as Cancelled. Returns True if found."""
+    records = _load()
+    found = False
+    for r in records:
+        if r.get("ticket_id") == ticket_id:
+            r["status"] = "Cancelled"
+            found = True
+            break
+    if found:
+        LOG_FILE.write_text(json.dumps(records, indent=2))
+    return found

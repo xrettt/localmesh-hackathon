@@ -9,8 +9,8 @@ from auth import require_auth
 
 UPLOADS_DIR = Path("uploads")
 UPLOADS_DIR.mkdir(exist_ok=True)
-from transfer_log import save_request, get_sent, get_received
-from send_email import send_transfer_notification
+from transfer_log import save_request, get_sent, get_received, cancel_request
+from send_email import send_transfer_notification, send_cancellation_email
 from utils import convert_df_to_csv, load_default_data, process_inventory, highlight_critical
 
 # ── Store contact emails ───────────────────────────────────────────────────────
@@ -201,38 +201,74 @@ def profile_dialog():
         f"📥 Received Requests ({len(received)})",
     ])
 
-    def _request_rows(records, empty_msg):
-        if not records:
-            st.markdown(
-                f'<p style="color:#a0aec0;font-size:0.88rem;padding:0.5rem 0">{empty_msg}</p>',
-                unsafe_allow_html=True,
+    def _status_badge(status):
+        if status == "Cancelled":
+            return (
+                "background:#fee2e2;color:#b91c1c",
+                f"❌ {status}",
             )
-            return
-        for r in reversed(records):   # newest first
-            st.html(f"""
-            <div style="font-family:'Plus Jakarta Sans',sans-serif;
-                        border:1.5px solid #ddd6fe;border-radius:12px;
-                        padding:0.9rem 1.1rem;margin-bottom:0.6rem;
-                        background:#fff;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
-                <span style="font-weight:700;color:#4f46e5;font-size:0.88rem;">#{r['ticket_id']}</span>
-                <span style="background:#fef9c3;color:#92400e;font-size:0.7rem;font-weight:700;
-                             padding:0.2rem 0.65rem;border-radius:999px;">⏳ {r['status']}</span>
-              </div>
-              <div style="font-size:0.85rem;color:#1a202c;font-weight:600;margin-bottom:0.25rem;">{r['item']}</div>
-              <div style="font-size:0.78rem;color:#718096;">
-                {r['qty']} units &nbsp;·&nbsp;
-                {r['from_store']} → {r['to_store']} &nbsp;·&nbsp;
-                {r['issued']}
-              </div>
-            </div>
-            """)
+        return (
+            "background:#fef9c3;color:#92400e",
+            f"⏳ {status}",
+        )
+
+    def _request_card(r):
+        badge_style, badge_label = _status_badge(r["status"])
+        st.html(f"""
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;
+                    border:1.5px solid #ddd6fe;border-radius:12px;
+                    padding:0.9rem 1.1rem;margin-bottom:0.3rem;
+                    background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+            <span style="font-weight:700;color:#4f46e5;font-size:0.88rem;">#{r['ticket_id']}</span>
+            <span style="font-size:0.7rem;font-weight:700;
+                         padding:0.2rem 0.65rem;border-radius:999px;{badge_style}">
+              {badge_label}
+            </span>
+          </div>
+          <div style="font-size:0.85rem;color:#1a202c;font-weight:600;margin-bottom:0.25rem;">{r['item']}</div>
+          <div style="font-size:0.78rem;color:#718096;">
+            {r['qty']} units &nbsp;·&nbsp;
+            {r['from_store']} → {r['to_store']} &nbsp;·&nbsp;
+            {r['issued']}
+          </div>
+        </div>
+        """)
 
     with tab_sent:
-        _request_rows(sent, "No transfer requests sent yet.")
+        if not sent:
+            st.markdown(
+                '<p style="color:#a0aec0;font-size:0.88rem;padding:0.5rem 0">No transfer requests sent yet.</p>',
+                unsafe_allow_html=True,
+            )
+        for r in reversed(sent):
+            _request_card(r)
+            if r["status"] != "Cancelled":
+                if st.button(
+                    "Cancel Request",
+                    key=f"cancel_{r['ticket_id']}",
+                    use_container_width=True,
+                ):
+                    cancel_request(r["ticket_id"])
+                    # Email the requesting user as cancellation confirmation
+                    store_email = STORE_EMAILS.get(r["from_store"])
+                    emails_to_notify = [email]                      # always notify requester
+                    if store_email and store_email != email:
+                        emails_to_notify.append(store_email)        # also notify supplier if known
+                    for addr in emails_to_notify:
+                        send_cancellation_email(r, addr, company)
+                    st.toast(f"✅ Request #{r['ticket_id']} cancelled. Confirmation emailed.", icon="📧")
+                    st.rerun()
+            st.markdown("<div style='height:0.4rem'></div>", unsafe_allow_html=True)
 
     with tab_recv:
-        _request_rows(received, "No incoming transfer requests yet.")
+        if not received:
+            st.markdown(
+                '<p style="color:#a0aec0;font-size:0.88rem;padding:0.5rem 0">No incoming transfer requests yet.</p>',
+                unsafe_allow_html=True,
+            )
+        for r in reversed(received):
+            _request_card(r)
 
     st.markdown("<div style='height:0.25rem'></div>", unsafe_allow_html=True)
     if st.button("Close", use_container_width=True):

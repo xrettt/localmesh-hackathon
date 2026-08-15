@@ -138,9 +138,9 @@ section.main { background: #ede9fe !important; }
 [data-testid="baseButton-secondary"],
 [data-baseweb="input"] { border-radius: 12px !important; }
 
-/* ── Controls box — push both boxes further down ── */
+/* ── Controls box — small gap below welcome text ── */
 [data-testid="stVerticalBlockBorderWrapper"] {
-    margin-top: 6rem !important;
+    margin-top: 0.75rem !important;
 }
 
 /* ── Selectbox inside dark box ── */
@@ -305,7 +305,18 @@ hr { border-color: #ddd6fe !important; }
     border-radius: 20px;
     padding: 1.25rem 1.5rem;
     box-shadow: 0 2px 8px rgba(79,70,229,0.07);
-    margin-top: 0.5rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    /* tall enough to reach the bottom of the controls box on the left */
+    min-height: 22rem;
+}
+.kpi-grid {
+    flex: 1;
+    align-content: center;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
 }
 .kpi-box-title {
     font-size: 0.72rem;
@@ -394,26 +405,31 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# ── Pre-allocate containers in visual order ───────────────────────────────────
-hero_container     = st.container()   # 1st: welcome + KPI
-controls_container = st.container()   # 2nd: store / safety / upload
+# ── Unified two-column layout (welcome + controls left, KPI right) ────────────
+left_col, right_col = st.columns([3, 2], gap="large")
+upload_container = st.container()
 st.divider()
 
-# ── Controls (filled first so widget values are available for data) ───────────
-with controls_container:
-    # Store profile + safety stock — left-aligned box
-    left_ctrl, _ = st.columns([3, 2], gap="large")
-    with left_ctrl:
-        with st.container(border=True):
-            ca, cb = st.columns(2, gap="large")
-            with ca:
-                st.markdown('<div class="ctrl-label-dark">🏪 Store Profile</div>', unsafe_allow_html=True)
-                store_name = st.selectbox("Store", ["Downtown Books & Comics", "Neighborhood Hobby Shop", "Metro Boardgame Cafe"], label_visibility="collapsed")
-            with cb:
-                st.markdown('<div class="ctrl-label-dark">📅 Safety Stock Target (days)</div>', unsafe_allow_html=True)
-                safety_stock_days = st.slider("Safety", 3, 21, 7, label_visibility="collapsed")
+# Left column: welcome text + controls (widgets declared first for data access)
+with left_col:
+    st.markdown("""
+    <div class="welcome-block">
+        <div class="welcome-greeting">Welcome,<br>User 👋</div>
+        <div class="welcome-sub">Here's a live snapshot of your retail network's inventory health.
+        Use the tabs above to drill into data, find local stock, or export your action plan.</div>
+    </div>
+    """, unsafe_allow_html=True)
+    with st.container(border=True):
+        ca, cb = st.columns(2, gap="large")
+        with ca:
+            st.markdown('<div class="ctrl-label-dark">🏪 Store Profile</div>', unsafe_allow_html=True)
+            store_name = st.selectbox("Store", ["Downtown Books & Comics", "Neighborhood Hobby Shop", "Metro Boardgame Cafe"], label_visibility="collapsed")
+        with cb:
+            st.markdown('<div class="ctrl-label-dark">📅 Safety Stock Target (days)</div>', unsafe_allow_html=True)
+            safety_stock_days = st.slider("Safety", 3, 21, 7, label_visibility="collapsed")
 
-    # Full-width upload button — no box, spans entire page width
+# Full-width upload button below both columns
+with upload_container:
     st.markdown('<div class="upload-btn-gap"></div>', unsafe_allow_html=True)
     uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
 
@@ -425,43 +441,31 @@ n_critical = len(df[df["Status"] == "🚨 CRITICAL STOCKOUT RISK"])
 n_surplus   = len(df[df["Status"] == "📦 SURPLUS / DEAD CAPITAL"])
 n_optimal   = len(df[df["Status"] == "✅ OPTIMAL"])
 
-# ── Hero row: welcome left, KPI box right ─────────────────────────────────────
-with hero_container:
-    left_col, right_col = st.columns([3, 2], gap="large")
-
-    with left_col:
-        st.markdown("""
-        <div class="welcome-block">
-            <div class="welcome-greeting">Welcome,<br>User 👋</div>
-            <div class="welcome-sub">Here's a live snapshot of your retail network's inventory health.
-            Use the tabs above to drill into data, find local stock, or export your action plan.</div>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with right_col:
-        st.markdown(f"""
-        <div class="kpi-box">
-            <div class="kpi-box-title">Inventory at a Glance</div>
-            <div class="kpi-grid">
-                <div class="kpi-item">
-                    <div class="kpi-value">{len(df)}</div>
-                    <div class="kpi-label">Total SKUs</div>
-                </div>
-                <div class="kpi-item kpi-critical">
-                    <div class="kpi-value">{n_critical}</div>
-                    <div class="kpi-label">🚨 Critical</div>
-                </div>
-                <div class="kpi-item kpi-surplus">
-                    <div class="kpi-value">{n_surplus}</div>
-                    <div class="kpi-label">📦 Surplus</div>
-                </div>
-                <div class="kpi-item kpi-optimal">
-                    <div class="kpi-value">{n_optimal}</div>
-                    <div class="kpi-label">✅ Optimal</div>
-                </div>
+# Right column: KPI box — height naturally matches left column
+with right_col:
+    st.markdown(f"""
+    <div class="kpi-box">
+        <div class="kpi-box-title">Inventory at a Glance</div>
+        <div class="kpi-grid">
+            <div class="kpi-item">
+                <div class="kpi-value">{len(df)}</div>
+                <div class="kpi-label">Total SKUs</div>
+            </div>
+            <div class="kpi-item kpi-critical">
+                <div class="kpi-value">{n_critical}</div>
+                <div class="kpi-label">🚨 Critical</div>
+            </div>
+            <div class="kpi-item kpi-surplus">
+                <div class="kpi-value">{n_surplus}</div>
+                <div class="kpi-label">📦 Surplus</div>
+            </div>
+            <div class="kpi-item kpi-optimal">
+                <div class="kpi-value">{n_optimal}</div>
+                <div class="kpi-label">✅ Optimal</div>
             </div>
         </div>
-        """, unsafe_allow_html=True)
+    </div>
+    """, unsafe_allow_html=True)
 
 # ── Inventory Health ──────────────────────────────────────────────────────────
 if active == "inventory":

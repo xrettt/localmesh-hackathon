@@ -343,6 +343,38 @@ section.main { background: #ede9fe !important; }
 }
 .banner-nav a:hover  { color: #1a1f36; border-bottom-color: rgba(79,70,229,0.3); }
 .banner-nav a.active { color: #4f46e5; border-bottom-color: #4f46e5; }
+
+/* Mobile nav dropdown — hidden on desktop */
+.banner-nav-mobile { display: none; flex: 1; align-items: center; }
+.banner-nav-mobile select {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #1a1f36;
+    background: #f5f3ff;
+    border: 1.5px solid #ddd6fe;
+    border-radius: 10px;
+    padding: 0.45rem 2rem 0.45rem 0.75rem;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    cursor: pointer;
+    outline: none;
+    max-width: 220px;
+    width: 100%;
+}
+
+/* ── Responsive: tablet & phone (≤ 768 px) ── */
+@media (max-width: 768px) {
+    .banner-nav          { display: none !important; }
+    .banner-nav-mobile   { display: flex !important; }
+    .banner-brand        { font-size: 1.15rem; margin-right: 0.75rem; }
+    .banner-badge        { display: none !important; }
+    .profile-btn .prof-label { display: none; }
+    .banner { padding: 0 1rem; gap: 0; }
+}
 .banner-badge {
     background: #ede9fe;
     color: #4f46e5;
@@ -685,13 +717,20 @@ st.markdown(f"""
         <a href="?tab=matchmaker&session={st.session_state.get('session_token','')}" target="_self" class="{cls('matchmaker')}">🤝 P2P Matchmaker</a>
         <a href="?tab=export&session={st.session_state.get('session_token','')}"     target="_self" class="{cls('export')}">💾 Export Report</a>
     </nav>
+    <div class="banner-nav-mobile">
+        <select onchange="window.location.href=this.value" aria-label="Navigate">
+            <option value="?tab=inventory&session={st.session_state.get('session_token','')}"  {'selected' if active=='inventory'  else ''}>📊 Inventory Health</option>
+            <option value="?tab=matchmaker&session={st.session_state.get('session_token','')}" {'selected' if active=='matchmaker' else ''}>🤝 P2P Matchmaker</option>
+            <option value="?tab=export&session={st.session_state.get('session_token','')}"     {'selected' if active=='export'     else ''}>💾 Export Report</option>
+        </select>
+    </div>
     <span class="banner-badge">⚡ Hackathon Demo</span>
     <a href="?tab={active}&session={st.session_state.get('session_token','')}&profile=1" target="_self" class="profile-btn">
         <span style="background:#4f46e5;color:#fff;border-radius:50%;
                      width:22px;height:22px;display:inline-flex;
                      align-items:center;justify-content:center;
                      font-size:0.7rem;font-weight:800;">{_company_initial}</span>
-        {st.session_state.get("user_company","Profile")}
+        <span class="prof-label">{st.session_state.get("user_company","Profile")}</span>
     </a>
 </div>
 """, unsafe_allow_html=True)

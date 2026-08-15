@@ -85,8 +85,8 @@ section.main { background: #ede9fe !important; }
 /* ── Metric cards ── */
 [data-testid="metric-container"] {
     background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    border: 1px solid #ddd6fe;
+    border-radius: 16px;
     padding: 0.85rem 1rem;
     box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
@@ -101,6 +101,35 @@ section.main { background: #ede9fe !important; }
     font-weight: 700 !important;
     color: #1a202c !important;
 }
+
+/* ── Chart: match page background + rounded ── */
+[data-testid="stArrowVegaLiteChart"] {
+    background: #ede9fe !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+    border: 1px solid #ddd6fe;
+}
+[data-testid="stArrowVegaLiteChart"] canvas,
+[data-testid="stArrowVegaLiteChart"] svg,
+[data-testid="stArrowVegaLiteChart"] .vega-embed {
+    background: #ede9fe !important;
+    border-radius: 16px !important;
+}
+
+/* ── Dataframe ── */
+[data-testid="stDataFrame"],
+[data-testid="stDataFrameResizable"] {
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    border: 1px solid #ddd6fe !important;
+}
+
+/* ── Inputs: selectbox, file uploader, text inputs ── */
+[data-testid="stSelectbox"] > div > div,
+[data-baseweb="select"] > div,
+[data-testid="stFileUploaderDropzone"],
+[data-testid="baseButton-secondary"],
+[data-baseweb="input"] { border-radius: 12px !important; }
 
 /* ── Controls row ── */
 .ctrl-label {
@@ -117,7 +146,7 @@ section.main { background: #ede9fe !important; }
 
 /* ── Store cards ── */
 .store-card {
-    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    background: #fff; border: 1px solid #ddd6fe; border-radius: 16px;
     padding: 0.75rem 1rem; margin-bottom: 0.5rem;
     display: flex; justify-content: space-between; align-items: center;
     box-shadow: 0 1px 2px rgba(0,0,0,0.04);
@@ -125,18 +154,28 @@ section.main { background: #ede9fe !important; }
 .store-card .sname { font-weight: 600; color: #1a202c; font-size: 0.875rem; }
 .store-card .smeta { font-size: 0.72rem; color: #718096; margin-top: 0.05rem; }
 .store-card .sbadge {
-    background: #ebf8ff; color: #2b6cb0;
+    background: #ede9fe; color: #4f46e5;
     font-weight: 700; font-size: 0.77rem;
     padding: 0.2rem 0.6rem; border-radius: 999px;
+    border: 1px solid #c4b5fd;
 }
 
-/* ── Download button ── */
-[data-testid="stDownloadButton"] button {
+/* ── Buttons ── */
+[data-testid="stDownloadButton"] button,
+[data-testid="stButton"] button[kind="primary"] {
     background: #4f46e5 !important; color: #fff !important;
-    border: none !important; border-radius: 8px !important; font-weight: 600 !important;
+    border: none !important; border-radius: 12px !important; font-weight: 600 !important;
 }
 
-[data-testid="stAlert"] { border-radius: 10px; }
+/* ── Alerts ── */
+[data-testid="stAlert"],
+[data-testid="stNotification"] { border-radius: 14px !important; }
+
+/* ── Info/success/warning boxes ── */
+div[data-testid="stAlert"] { border-radius: 14px !important; }
+
+/* ── Divider ── */
+hr { border-color: #ddd6fe !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -191,12 +230,35 @@ st.divider()
 # ── Inventory Health ──────────────────────────────────────────────────────────
 if active == "inventory":
     st.markdown('<p class="sh">Status Distribution</p>', unsafe_allow_html=True)
-    status_counts = df["Status"].value_counts().rename({
-        "🚨 CRITICAL STOCKOUT RISK": "Critical",
-        "📦 SURPLUS / DEAD CAPITAL": "Surplus",
-        "✅ OPTIMAL": "Optimal",
-    })
-    st.bar_chart(status_counts, color="#4f46e5", height=240, use_container_width=True)
+    status_counts = (
+        df["Status"]
+        .value_counts()
+        .rename({
+            "🚨 CRITICAL STOCKOUT RISK": "Critical",
+            "📦 SURPLUS / DEAD CAPITAL": "Surplus",
+            "✅ OPTIMAL": "Optimal",
+        })
+        .reset_index()
+    )
+    status_counts.columns = ["Status", "Count"]
+    st.vega_lite_chart(
+        status_counts,
+        {
+            "height": 240,
+            "background": "#ede9fe",
+            "mark": {"type": "bar", "color": "#4f46e5", "cornerRadiusTopLeft": 6, "cornerRadiusTopRight": 6},
+            "encoding": {
+                "x": {"field": "Status", "type": "nominal", "axis": {"labelAngle": 0, "title": None, "labelFontSize": 12}},
+                "y": {"field": "Count", "type": "quantitative", "axis": {"title": None, "gridColor": "#ddd6fe"}},
+            },
+            "config": {
+                "background": "#ede9fe",
+                "view": {"stroke": "transparent"},
+                "axis": {"domainColor": "#ddd6fe", "tickColor": "#ddd6fe"},
+            },
+        },
+        use_container_width=True,
+    )
 
     a1, a2, a3 = st.columns(3)
     if n_critical: a1.error(f"**{n_critical} item{'s' if n_critical>1 else ''}** need restocking.")

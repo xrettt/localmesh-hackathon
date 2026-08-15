@@ -188,6 +188,14 @@ def require_auth() -> None:
         color: #4f46e5 !important;
         box-shadow: 0 1px 4px rgba(79,70,229,0.15) !important;
     }
+    [data-testid="stTabs"] [data-baseweb="tab"]:active,
+    [data-testid="stTabs"] [data-baseweb="tab"]:active:focus {
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stTabs"] [aria-selected="true"]:active {
+        background: #fff !important;
+    }
     </style>
     """, unsafe_allow_html=True)
 

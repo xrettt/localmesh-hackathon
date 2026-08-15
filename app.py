@@ -176,6 +176,71 @@ div[data-testid="stAlert"] { border-radius: 14px !important; }
 
 /* ── Divider ── */
 hr { border-color: #ddd6fe !important; }
+
+/* ── Welcome block ── */
+.welcome-block {
+    padding: 1.5rem 0 1rem 0;
+}
+.welcome-greeting {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: #1a202c;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 0.6rem;
+}
+.welcome-sub {
+    font-size: 0.9rem;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+/* ── KPI box ── */
+.kpi-box {
+    background: #fff;
+    border: 1px solid #ddd6fe;
+    border-radius: 20px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 2px 8px rgba(79,70,229,0.07);
+    margin-top: 0.5rem;
+}
+.kpi-box-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 1rem;
+}
+.kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+.kpi-item {
+    background: #f8f7ff;
+    border: 1px solid #ede9fe;
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    text-align: center;
+}
+.kpi-item.kpi-critical { background: #fff5f5; border-color: #fed7d7; }
+.kpi-item.kpi-surplus  { background: #fffbeb; border-color: #fde68a; }
+.kpi-item.kpi-optimal  { background: #f0fff4; border-color: #c6f6d5; }
+.kpi-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #1a202c;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+.kpi-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -187,9 +252,9 @@ st.markdown(f"""
 <div class="banner">
     <span class="banner-brand">🛍️ LocalMesh</span>
     <nav class="banner-nav">
-        <a href="?tab=inventory"  class="{cls('inventory')}" >📊 Inventory Health</a>
-        <a href="?tab=matchmaker" class="{cls('matchmaker')}">🤝 P2P Matchmaker</a>
-        <a href="?tab=export"     class="{cls('export')}">💾 Export Report</a>
+        <a href="?tab=inventory"  target="_self" class="{cls('inventory')}" >📊 Inventory Health</a>
+        <a href="?tab=matchmaker" target="_self" class="{cls('matchmaker')}">🤝 P2P Matchmaker</a>
+        <a href="?tab=export"     target="_self" class="{cls('export')}">💾 Export Report</a>
     </nav>
     <span class="banner-badge">⚡ Hackathon Demo</span>
 </div>
@@ -218,12 +283,42 @@ n_critical = len(df[df["Status"] == "🚨 CRITICAL STOCKOUT RISK"])
 n_surplus   = len(df[df["Status"] == "📦 SURPLUS / DEAD CAPITAL"])
 n_optimal   = len(df[df["Status"] == "✅ OPTIMAL"])
 
-# ── KPIs ──────────────────────────────────────────────────────────────────────
-k1, k2, k3, k4 = st.columns(4)
-k1.metric("Total SKUs",    len(df))
-k2.metric("🚨 Critical",   n_critical, delta=f"-{n_critical} need action" if n_critical else None, delta_color="inverse")
-k3.metric("📦 Surplus",    n_surplus,  delta=f"{n_surplus} to offload"    if n_surplus  else None, delta_color="inverse")
-k4.metric("✅ Optimal",    n_optimal)
+# ── Welcome + KPI box ────────────────────────────────────────────────────────
+left_col, right_col = st.columns([3, 2], gap="large")
+
+with left_col:
+    st.markdown("""
+    <div class="welcome-block">
+        <div class="welcome-greeting">Welcome, User 👋</div>
+        <div class="welcome-sub">Here's a live snapshot of your retail network's inventory health.<br>
+        Use the tabs above to drill into data, find local stock, or export your action plan.</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with right_col:
+    st.markdown(f"""
+    <div class="kpi-box">
+        <div class="kpi-box-title">Inventory at a Glance</div>
+        <div class="kpi-grid">
+            <div class="kpi-item">
+                <div class="kpi-value">{len(df)}</div>
+                <div class="kpi-label">Total SKUs</div>
+            </div>
+            <div class="kpi-item kpi-critical">
+                <div class="kpi-value">{n_critical}</div>
+                <div class="kpi-label">🚨 Critical</div>
+            </div>
+            <div class="kpi-item kpi-surplus">
+                <div class="kpi-value">{n_surplus}</div>
+                <div class="kpi-label">📦 Surplus</div>
+            </div>
+            <div class="kpi-item kpi-optimal">
+                <div class="kpi-value">{n_optimal}</div>
+                <div class="kpi-label">✅ Optimal</div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
 st.divider()
 

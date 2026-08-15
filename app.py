@@ -193,12 +193,15 @@ def profile_dialog():
     """)
 
     # ── Request history ───────────────────────────────────────────────────────
-    sent     = get_sent(email)
-    received = get_received(company)
+    sent      = get_sent(email)
+    received  = get_received(company)
+    active_sent    = [r for r in sent if r["status"] != "Cancelled"]
+    cancelled_sent = [r for r in sent if r["status"] == "Cancelled"]
 
-    tab_sent, tab_recv = st.tabs([
-        f"📤 Sent Requests ({len(sent)})",
-        f"📥 Received Requests ({len(received)})",
+    tab_sent, tab_recv, tab_cancelled = st.tabs([
+        f"📤 Sent ({len(active_sent)})",
+        f"📥 Received ({len(received)})",
+        f"❌ Cancelled ({len(cancelled_sent)})",
     ])
 
     def _status_badge(status):
@@ -236,29 +239,27 @@ def profile_dialog():
         """)
 
     with tab_sent:
-        if not sent:
+        if not active_sent:
             st.markdown(
-                '<p style="color:#a0aec0;font-size:0.88rem;padding:0.5rem 0">No transfer requests sent yet.</p>',
+                '<p style="color:#a0aec0;font-size:0.88rem;padding:0.5rem 0">No active transfer requests.</p>',
                 unsafe_allow_html=True,
             )
-        for r in reversed(sent):
+        for r in reversed(active_sent):
             _request_card(r)
-            if r["status"] != "Cancelled":
-                if st.button(
-                    "Cancel Request",
-                    key=f"cancel_{r['ticket_id']}",
-                    use_container_width=True,
-                ):
-                    cancel_request(r["ticket_id"])
-                    # Email the requesting user as cancellation confirmation
-                    store_email = STORE_EMAILS.get(r["from_store"])
-                    emails_to_notify = [email]                      # always notify requester
-                    if store_email and store_email != email:
-                        emails_to_notify.append(store_email)        # also notify supplier if known
-                    for addr in emails_to_notify:
-                        send_cancellation_email(r, addr, company)
-                    st.toast(f"✅ Request #{r['ticket_id']} cancelled. Confirmation emailed.", icon="📧")
-                    st.rerun()
+            if st.button(
+                "Cancel Request",
+                key=f"cancel_{r['ticket_id']}",
+                use_container_width=True,
+            ):
+                cancel_request(r["ticket_id"])
+                store_email = STORE_EMAILS.get(r["from_store"])
+                emails_to_notify = [email]
+                if store_email and store_email != email:
+                    emails_to_notify.append(store_email)
+                for addr in emails_to_notify:
+                    send_cancellation_email(r, addr, company)
+                st.toast(f"✅ Request #{r['ticket_id']} cancelled. Confirmation emailed.", icon="📧")
+                st.rerun()
             st.markdown("<div style='height:0.4rem'></div>", unsafe_allow_html=True)
 
     with tab_recv:
@@ -270,9 +271,14 @@ def profile_dialog():
         for r in reversed(received):
             _request_card(r)
 
-    st.markdown("<div style='height:0.25rem'></div>", unsafe_allow_html=True)
-    if st.button("Close", use_container_width=True):
-        st.rerun()
+    with tab_cancelled:
+        if not cancelled_sent:
+            st.markdown(
+                '<p style="color:#a0aec0;font-size:0.88rem;padding:0.5rem 0">No cancelled requests.</p>',
+                unsafe_allow_html=True,
+            )
+        for r in reversed(cancelled_sent):
+            _request_card(r)
 
 # ── Active tab ────────────────────────────────────────────────────────────────
 active = st.query_params.get("tab", "inventory")

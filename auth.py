@@ -1,10 +1,19 @@
 import hashlib
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 
+import extra_streamlit_components as stx
 import streamlit as st
 
-USERS_FILE = Path("users.json")
+USERS_FILE  = Path("users.json")
+COOKIE_NAME = "lm_session_email"
+COOKIE_DAYS = 30
+
+
+def _cookie_manager():
+    """Return a CookieManager instance (renders a hidden component)."""
+    return stx.CookieManager(key="lm_cookie_mgr")
 
 
 # ── Persistence ───────────────────────────────────────────────────────────────
@@ -68,8 +77,23 @@ def require_auth() -> None:
     Show the sign-up / login page and st.stop() until the user is authenticated.
     Sets st.session_state.authenticated, .user_company, .user_email on success.
     """
+    # Create cookie manager early — it renders a hidden component
+    cm = _cookie_manager()
+
     if st.session_state.get("authenticated"):
         return  # already in — let the app render
+
+    # ── Try to restore session from cookie ────────────────────────────────────
+    saved_email = cm.get(COOKIE_NAME)
+    if saved_email:
+        users = _load_users()
+        record = users.get(saved_email.lower())
+        if record:
+            st.session_state.authenticated = True
+            st.session_state.user_company  = record["company"]
+            st.session_state.user_store    = record.get("store", record["company"])
+            st.session_state.user_email    = saved_email.lower()
+            st.rerun()
 
     # ── Page CSS (matches main app palette) ──────────────────────────────────
     st.markdown("""
@@ -235,6 +259,8 @@ def require_auth() -> None:
                     st.session_state.user_company  = result["company"]
                     st.session_state.user_store    = result["store"]
                     st.session_state.user_email    = email_su.lower()
+                    cm.set(COOKIE_NAME, email_su.lower(),
+                           expires_at=datetime.now() + timedelta(days=COOKIE_DAYS))
                     st.rerun()
                 else:
                     st.error(result)
@@ -265,6 +291,8 @@ def require_auth() -> None:
                     st.session_state.user_company  = result["company"]
                     st.session_state.user_store    = result["store"]
                     st.session_state.user_email    = email_li.lower()
+                    cm.set(COOKIE_NAME, email_li.lower(),
+                           expires_at=datetime.now() + timedelta(days=COOKIE_DAYS))
                     st.rerun()
                 else:
                     st.error(result)

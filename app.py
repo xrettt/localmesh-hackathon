@@ -30,32 +30,7 @@ Status       : PENDING COURIER PICKUP
 This receipt was generated automatically by LocalMesh.
 Keep this ticket ID for tracking purposes."""
 
-    st.markdown(f"""
-    <div class="receipt-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-        <span style="font-weight:800;font-size:1rem;color:#1a202c;">🛍️ LocalMesh</span>
-        <span style="background:#ede9fe;color:#4f46e5;font-size:0.72rem;font-weight:700;
-                     padding:0.25rem 0.75rem;border-radius:999px;letter-spacing:0.05em;
-                     text-transform:uppercase;">Transfer Receipt</span>
-    </div>
-    <div style="font-size:1.6rem;font-weight:800;color:#4f46e5;letter-spacing:0.04em;margin-bottom:1.1rem;">
-        Ticket&nbsp;#{t['id']}
-    </div>
-    <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.25rem;">
-        {''.join(f"""
-        <div style="display:flex;justify-content:space-between;font-size:0.9rem;
-                    border-bottom:1px dashed #e2e8f0;padding-bottom:0.4rem;">
-            <span style="color:#718096;font-weight:500;">{label}</span>
-            <span style="color:#1a202c;font-weight:600;text-align:right;">{value}</span>
-        </div>""" for label, value in [
-            ("Item",           t['item']),
-            ("Qty Requested",  f"{t['qty']} units"),
-            ("From Store",     t['from_store']),
-            ("To Store",       t['to_store']),
-            ("Issued At",      t['issued']),
-            ("Status",         "⏳ Pending Courier Pickup"),
-        ])}
-    </div>
-    """, unsafe_allow_html=True)
+    st.code(receipt_txt, language=None)
 
     st.download_button(
         label="📄 Download Receipt (.txt)",

@@ -3,13 +3,24 @@ import string
 from datetime import datetime
 import pandas as pd
 import streamlit as st
+from auth import require_auth
+from transfer_log import save_request, get_sent, get_received
+from send_email import send_transfer_notification
 from utils import convert_df_to_csv, load_default_data, process_inventory, highlight_critical
+
+# ── Store contact emails ───────────────────────────────────────────────────────
+# Map each partner store to its notification email address.
+STORE_EMAILS = {
+    "Main Street Collectibles": "prajankarthik546@gmail.com",
+}
 
 st.set_page_config(
     page_title="LocalMesh — Retail Rebalancer",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+
+require_auth()   # shows sign-up / login gate; st.stop()s until authenticated
 
 # ── Transfer receipt modal ────────────────────────────────────────────────────
 @st.dialog("Transfer Receipt", width="large")
@@ -140,6 +151,88 @@ def receipt_dialog():
         del st.session_state["transfer_ticket"]
         st.rerun()
 
+# ── Profile dialog ───────────────────────────────────────────────────────────
+@st.dialog("👤 My Profile", width="large")
+def profile_dialog():
+    company = st.session_state.get("user_company", "—")
+    email   = st.session_state.get("user_email",   "—")
+
+    # ── Account card ─────────────────────────────────────────────────────────
+    st.html(f"""
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+      .prof-wrap {{ font-family:'Plus Jakarta Sans',sans-serif; }}
+      .prof-card {{
+        background: linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);
+        border-radius: 16px; padding: 1.4rem 1.6rem; color: #fff;
+        display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.25rem;
+      }}
+      .prof-avatar {{
+        width: 52px; height: 52px; border-radius: 50%;
+        background: rgba(255,255,255,0.25);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.5rem; flex-shrink: 0;
+      }}
+      .prof-name  {{ font-size: 1.1rem; font-weight: 800; }}
+      .prof-email {{ font-size: 0.8rem; opacity: 0.8; margin-top: 0.15rem; }}
+    </style>
+    <div class="prof-wrap">
+      <div class="prof-card">
+        <div class="prof-avatar">🏪</div>
+        <div>
+          <div class="prof-name">{company}</div>
+          <div class="prof-email">{email}</div>
+        </div>
+      </div>
+    </div>
+    """)
+
+    # ── Request history ───────────────────────────────────────────────────────
+    sent     = get_sent(email)
+    received = get_received(company)
+
+    tab_sent, tab_recv = st.tabs([
+        f"📤 Sent Requests ({len(sent)})",
+        f"📥 Received Requests ({len(received)})",
+    ])
+
+    def _request_rows(records, empty_msg):
+        if not records:
+            st.markdown(
+                f'<p style="color:#a0aec0;font-size:0.88rem;padding:0.5rem 0">{empty_msg}</p>',
+                unsafe_allow_html=True,
+            )
+            return
+        for r in reversed(records):   # newest first
+            st.html(f"""
+            <div style="font-family:'Plus Jakarta Sans',sans-serif;
+                        border:1.5px solid #ddd6fe;border-radius:12px;
+                        padding:0.9rem 1.1rem;margin-bottom:0.6rem;
+                        background:#fff;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+                <span style="font-weight:700;color:#4f46e5;font-size:0.88rem;">#{r['ticket_id']}</span>
+                <span style="background:#fef9c3;color:#92400e;font-size:0.7rem;font-weight:700;
+                             padding:0.2rem 0.65rem;border-radius:999px;">⏳ {r['status']}</span>
+              </div>
+              <div style="font-size:0.85rem;color:#1a202c;font-weight:600;margin-bottom:0.25rem;">{r['item']}</div>
+              <div style="font-size:0.78rem;color:#718096;">
+                {r['qty']} units &nbsp;·&nbsp;
+                {r['from_store']} → {r['to_store']} &nbsp;·&nbsp;
+                {r['issued']}
+              </div>
+            </div>
+            """)
+
+    with tab_sent:
+        _request_rows(sent, "No transfer requests sent yet.")
+
+    with tab_recv:
+        _request_rows(received, "No incoming transfer requests yet.")
+
+    st.markdown("<div style='height:0.25rem'></div>", unsafe_allow_html=True)
+    if st.button("Close", use_container_width=True):
+        st.rerun()
+
 # ── Active tab ────────────────────────────────────────────────────────────────
 active = st.query_params.get("tab", "inventory")
 
@@ -210,7 +303,6 @@ section.main { background: #ede9fe !important; }
 .banner-nav a:hover  { color: #1a1f36; border-bottom-color: rgba(79,70,229,0.3); }
 .banner-nav a.active { color: #4f46e5; border-bottom-color: #4f46e5; }
 .banner-badge {
-    margin-left: auto;
     background: #ede9fe;
     color: #4f46e5;
     font-size: 0.68rem;
@@ -220,6 +312,24 @@ section.main { background: #ede9fe !important; }
     border: 1px solid #c4b5fd;
     white-space: nowrap;
 }
+.profile-btn {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: #f5f3ff;
+    color: #4f46e5;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: 1.5px solid #ddd6fe;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+}
+.profile-btn:hover { background: #ede9fe; }
 
 /* ── Metric cards ── */
 [data-testid="metric-container"] {
@@ -525,6 +635,7 @@ st.html("""
 def cls(tab_id):
     return "active" if active == tab_id else ""
 
+_company_initial = st.session_state.get("user_company", "?")[0].upper()
 st.markdown(f"""
 <div class="banner">
     <span class="banner-brand">🛍️ LocalMesh</span>
@@ -534,8 +645,19 @@ st.markdown(f"""
         <a href="?tab=export"     target="_self" class="{cls('export')}">💾 Export Report</a>
     </nav>
     <span class="banner-badge">⚡ Hackathon Demo</span>
+    <a href="?tab={active}&profile=1" target="_self" class="profile-btn">
+        <span style="background:#4f46e5;color:#fff;border-radius:50%;
+                     width:22px;height:22px;display:inline-flex;
+                     align-items:center;justify-content:center;
+                     font-size:0.7rem;font-weight:800;">{_company_initial}</span>
+        {st.session_state.get("user_company","Profile")}
+    </a>
 </div>
 """, unsafe_allow_html=True)
+
+# Open profile dialog when ?profile=1 is in the URL
+if st.query_params.get("profile") == "1":
+    profile_dialog()
 
 # ── Unified two-column layout (welcome + controls left, KPI right) ────────────
 left_col, right_col = st.columns([3, 2], gap="large")
@@ -546,7 +668,7 @@ st.divider()
 with left_col:
     st.markdown("""
     <div class="welcome-block">
-        <div class="welcome-greeting">Welcome,<br>User 👋</div>
+        <div class="welcome-greeting">Welcome,<br>{st.session_state.get("user_company", "User")} 👋</div>
         <div class="welcome-sub">Here's a live snapshot of your retail network's inventory health.
         Use the tabs above to drill into data, find local stock, or export your action plan.</div>
     </div>
@@ -681,17 +803,34 @@ elif active == "matchmaker":
         if st.button("🚀 Request Transfer from Nearest Store", type="primary", use_container_width=True):
             ticket_id  = "TRF-" + "".join(random.choices(string.ascii_uppercase + string.digits, k=8))
             issued_at  = datetime.now().strftime("%B %d, %Y  %H:%M:%S")
-            st.session_state["transfer_ticket"] = {
-                "id":       ticket_id,
-                "item":     selected,
-                "qty":      int(row["Suggested_Action_Qty"]),
+            ticket = {
+                "id":         ticket_id,
+                "item":       selected,
+                "qty":        int(row["Suggested_Action_Qty"]),
                 "from_store": "Main Street Collectibles",
-                "to_store": store_name,
-                "issued":   issued_at,
+                "to_store":   store_name,
+                "issued":     issued_at,
             }
+            st.session_state["transfer_ticket"] = ticket
+            save_request(
+                ticket,
+                user_email   = st.session_state.get("user_email", ""),
+                user_company = st.session_state.get("user_company", ""),
+            )
+            # ── Email notification to the supplying store ────────────────────
+            store_email = STORE_EMAILS.get(ticket["from_store"])
+            if store_email:
+                email_result = send_transfer_notification(
+                    ticket,
+                    to_email = store_email,
+                    company  = st.session_state.get("user_company", ""),
+                )
+                st.session_state["last_email_result"] = email_result
             # top toast
+            _er = st.session_state.get("last_email_result", {})
+            _email_note = "📧 Notification emailed." if _er.get("ok") else ("⚠️ Email skipped." if _er else "")
             st.markdown(f"""
-            <div class="top-toast">✅ Transfer for <strong>{selected}</strong> sent to <strong>Main Street Collectibles</strong>! Ticket <strong>{ticket_id}</strong> generated.</div>
+            <div class="top-toast">✅ Transfer for <strong>{selected}</strong> requested from <strong>Main Street Collectibles</strong>! {_email_note}</div>
             <style>
             .top-toast {{
                 position: fixed;

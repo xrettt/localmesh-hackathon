@@ -138,6 +138,14 @@ section.main { background: #ede9fe !important; }
 [data-testid="baseButton-secondary"],
 [data-baseweb="input"] { border-radius: 12px !important; }
 
+/* ── Controls box (native st.container border=True) ── */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #ffffff !important;
+    border: 1px solid #ddd6fe !important;
+    border-radius: 20px !important;
+    box-shadow: 0 1px 4px rgba(79,70,229,0.06) !important;
+}
+
 /* ── Controls row ── */
 .ctrl-label {
     font-size: 0.67rem;
@@ -280,19 +288,20 @@ st.divider()
 
 # ── Controls (filled first so widget values are available for data) ───────────
 with controls_container:
-    c1, c2, c3, c4 = st.columns([2, 2, 1, 1], gap="medium")
-    with c1:
-        st.markdown('<div class="ctrl-label">🏪 Store Profile</div>', unsafe_allow_html=True)
-        store_name = st.selectbox("Store", ["Downtown Books & Comics", "Neighborhood Hobby Shop", "Metro Boardgame Cafe"], label_visibility="collapsed")
-    with c2:
-        st.markdown('<div class="ctrl-label">📅 Safety Stock Target (days)</div>', unsafe_allow_html=True)
-        safety_stock_days = st.slider("Safety", 3, 21, 7, label_visibility="collapsed")
-    with c3:
-        st.markdown('<div class="ctrl-label">📂 Upload CSV</div>', unsafe_allow_html=True)
-        uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
-    with c4:
-        st.markdown('<div class="ctrl-label">&nbsp;</div>', unsafe_allow_html=True)
-        st.caption("Demo data" if "uploaded_file" not in dir() or uploaded_file is None else "✅ CSV loaded")
+    with st.container(border=True):
+        c1, c2, c3, c4 = st.columns([2, 2, 1, 1], gap="medium")
+        with c1:
+            st.markdown('<div class="ctrl-label">🏪 Store Profile</div>', unsafe_allow_html=True)
+            store_name = st.selectbox("Store", ["Downtown Books & Comics", "Neighborhood Hobby Shop", "Metro Boardgame Cafe"], label_visibility="collapsed")
+        with c2:
+            st.markdown('<div class="ctrl-label">📅 Safety Stock Target (days)</div>', unsafe_allow_html=True)
+            safety_stock_days = st.slider("Safety", 3, 21, 7, label_visibility="collapsed")
+        with c3:
+            st.markdown('<div class="ctrl-label">📂 Upload CSV</div>', unsafe_allow_html=True)
+            uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
+        with c4:
+            st.markdown('<div class="ctrl-label">&nbsp;</div>', unsafe_allow_html=True)
+            st.caption("Demo data" if "uploaded_file" not in dir() or uploaded_file is None else "✅ CSV loaded")
 
 # ── Data ──────────────────────────────────────────────────────────────────────
 df = pd.read_csv(uploaded_file) if uploaded_file else load_default_data()

@@ -547,7 +547,33 @@ elif active == "matchmaker":
             </div>""", unsafe_allow_html=True)
 
         if st.button("🚀 Request Transfer from Nearest Store", type="primary", use_container_width=True):
-            st.success(f"✅ Transfer for **{selected}** sent to **Main Street Collectibles**! Courier ticket generated.")
+            st.markdown(f"""
+            <div class="top-toast">✅ Transfer for <strong>{selected}</strong> sent to <strong>Main Street Collectibles</strong>! Courier ticket generated.</div>
+            <style>
+            .top-toast {{
+                position: fixed;
+                top: 1.25rem;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #16a34a;
+                color: #fff;
+                padding: 0.75rem 1.75rem;
+                border-radius: 10px;
+                font-size: 0.92rem;
+                font-weight: 600;
+                box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+                z-index: 99999;
+                white-space: nowrap;
+                animation: toastSlide 3s ease forwards;
+            }}
+            @keyframes toastSlide {{
+                0%   {{ opacity: 0; top: 0.25rem; }}
+                10%  {{ opacity: 1; top: 1.25rem; }}
+                80%  {{ opacity: 1; top: 1.25rem; }}
+                100% {{ opacity: 0; top: 0.25rem; }}
+            }}
+            </style>
+            """, unsafe_allow_html=True)
 
 # ── Export ────────────────────────────────────────────────────────────────────
 elif active == "export":

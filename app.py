@@ -198,6 +198,15 @@ section.main { background: #ede9fe !important; }
     line-height: 1.4;
 }
 
+/* ── Fix file uploader button text overlap ── */
+/* Hide the SVG icon's inline text that duplicates the button label */
+[data-testid="stFileUploaderDropzone"] button span:first-child { display: none !important; }
+/* Keep only the visible button text, no overflow bleed */
+[data-testid="stFileUploaderDropzone"] button {
+    overflow: hidden !important;
+    white-space: nowrap !important;
+}
+
 /* ── Controls row (legacy, kept for other uses) ── */
 .ctrl-label {
     font-size: 0.67rem;

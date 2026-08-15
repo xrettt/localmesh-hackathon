@@ -106,37 +106,25 @@ def require_auth() -> None:
         box-shadow: 0 0 0 3px rgba(79,70,229,0.15) !important;
     }
 
-    /* Password visibility toggle — replace text with eye SVG icon */
+    /* Password toggle button — hide default text; JS below injects the SVG */
     [data-testid="stTextInput"] button {
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
         padding: 0 0.4rem !important;
         cursor: pointer !important;
+        color: transparent !important;
         font-size: 0 !important;
-        width: 30px !important;
-        height: 30px !important;
+        width: 32px !important;
+        height: 32px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        color: transparent !important;
     }
-    [data-testid="stTextInput"] button::after {
-        content: '' !important;
-        display: block !important;
+    [data-testid="stTextInput"] button svg {
         width: 18px !important;
         height: 18px !important;
-        background-repeat: no-repeat !important;
-        background-position: center !important;
-        background-size: contain !important;
-    }
-    /* Eye-open: password is hidden, click to reveal */
-    [data-testid="stTextInput"]:has(input[type="password"]) button::after {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") !important;
-    }
-    /* Eye-slash: password is visible, click to hide */
-    [data-testid="stTextInput"]:has(input[type="text"]) button::after {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24'/%3E%3Cline x1='1' y1='1' x2='23' y2='23'/%3E%3C/svg%3E") !important;
+        flex-shrink: 0 !important;
     }
 
     /* Primary button — no surrounding white box */
@@ -159,20 +147,37 @@ def require_auth() -> None:
         background: #4338ca !important;
     }
 
-    /* Tab styling */
+    /* Tab styling — strip ALL outlines/borders from the tab switcher */
+    [data-testid="stTabs"],
+    [data-testid="stTabs"] > div,
+    [data-testid="stTabs"] [data-baseweb="tab-list"],
+    [data-testid="stTabs"] [data-baseweb="tab-border"],
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"],
+    [data-testid="stTabs"] [role="tabpanel"] {
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stTabs"] [data-baseweb="tab-border"],
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] { display: none !important; }
     [data-testid="stTabs"] [data-baseweb="tab-list"] {
         background: #f5f3ff !important;
         border-radius: 12px !important;
         padding: 4px !important;
         gap: 4px !important;
-        border-bottom: none !important;
     }
-    [data-testid="stTabs"] [data-baseweb="tab"] {
+    [data-testid="stTabs"] [data-baseweb="tab"],
+    [data-testid="stTabs"] [data-baseweb="tab"]:focus,
+    [data-testid="stTabs"] [data-baseweb="tab"]:focus-visible,
+    [data-testid="stTabs"] [data-baseweb="tab"]:hover {
         border-radius: 9px !important;
         font-weight: 600 !important;
         font-size: 0.9rem !important;
         color: #718096 !important;
         padding: 0.45rem 1.5rem !important;
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
     }
     [data-testid="stTabs"] [aria-selected="true"] {
         background: #fff !important;
@@ -253,5 +258,44 @@ def require_auth() -> None:
                     st.rerun()
                 else:
                     st.error(result)
+
+    # ── Eye-icon JS — uses window.parent.document to reach the main DOM ─────
+    import streamlit.components.v1 as components
+    components.html("""
+    <script>
+    (function () {
+        const EYE_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        const EYE_SLASH = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+        function applyIcons(doc) {
+            doc.querySelectorAll('[data-testid="stTextInput"]').forEach(wrap => {
+                const input = wrap.querySelector('input');
+                const btn   = wrap.querySelector('button');
+                if (!input || !btn || btn._eyePatched) return;
+                btn._eyePatched = true;
+                btn.innerHTML = input.type === 'password' ? EYE_OPEN : EYE_SLASH;
+                btn.addEventListener('click', () =>
+                    setTimeout(() => { btn.innerHTML = input.type === 'password' ? EYE_OPEN : EYE_SLASH; }, 10)
+                );
+            });
+        }
+
+        function init() {
+            try {
+                const doc = window.parent.document;
+                applyIcons(doc);
+                new MutationObserver(() => applyIcons(doc))
+                    .observe(doc.body, { childList: true, subtree: true });
+            } catch(e) {}
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    })();
+    </script>
+    """, height=0)
 
     st.stop()

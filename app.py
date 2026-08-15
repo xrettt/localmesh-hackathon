@@ -666,7 +666,7 @@ st.divider()
 
 # Left column: welcome text + controls (widgets declared first for data access)
 with left_col:
-    st.markdown("""
+    st.markdown(f"""
     <div class="welcome-block">
         <div class="welcome-greeting">Welcome,<br>{st.session_state.get("user_company", "User")} 👋</div>
         <div class="welcome-sub">Here's a live snapshot of your retail network's inventory health.

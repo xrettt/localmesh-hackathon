@@ -77,11 +77,20 @@ def require_auth() -> None:
     Show the sign-up / login page and st.stop() until the user is authenticated.
     Sets st.session_state.authenticated, .user_company, .user_email on success.
     """
-    # Create cookie manager early — it renders a hidden component
+    # Create cookie manager — it renders a hidden component and needs one
+    # rerun before cookie values are available (async browser fetch).
     cm = _cookie_manager()
 
     if st.session_state.get("authenticated"):
         return  # already in — let the app render
+
+    # ── Give the CookieManager one rerun to load browser cookies ─────────────
+    # On the very first render of a new session the manager hasn't received
+    # the browser's cookie values yet. We set a flag and rerun immediately so
+    # the second call has real values.
+    if not st.session_state.get("_cookie_ready"):
+        st.session_state["_cookie_ready"] = True
+        st.rerun()
 
     # ── Try to restore session from cookie ────────────────────────────────────
     saved_email = cm.get(COOKIE_NAME)

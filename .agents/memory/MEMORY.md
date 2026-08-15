@@ -1,0 +1,1 @@
+- [Streamlit cookie timing](streamlit-cookie-timing.md) — CookieManager (extra-streamlit-components) returns None on first render; need a _cookie_ready rerun before reading cookies.

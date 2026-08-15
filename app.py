@@ -194,13 +194,34 @@ section.main { background: #ede9fe !important; }
     line-height: 1.4;
 }
 
-/* ── Fix file uploader button text overlap ── */
-/* Hide the SVG icon's inline text that duplicates the button label */
-[data-testid="stFileUploaderDropzone"] button span:first-child { display: none !important; }
-/* Keep only the visible button text, no overflow bleed */
+/* ── File uploader — wide single button ── */
+/* Hide drag-and-drop instructions, keep only the clickable button */
+[data-testid="stFileUploaderDropzoneInstructions"] { display: none !important; }
+/* Stretch the dropzone to fill the container */
+[data-testid="stFileUploaderDropzone"] {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+/* Full-width indigo upload button */
 [data-testid="stFileUploaderDropzone"] button {
-    overflow: hidden !important;
+    width: 100% !important;
+    padding: 0.85rem 1rem !important;
+    border-radius: 14px !important;
+    background: #4f46e5 !important;
+    color: #fff !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    border: none !important;
+    cursor: pointer !important;
+    letter-spacing: 0.01em !important;
     white-space: nowrap !important;
+    overflow: hidden !important;
+}
+/* Hide the generic SVG/span text and replace with our label */
+[data-testid="stFileUploaderDropzone"] button span { display: none !important; }
+[data-testid="stFileUploaderDropzone"] button::after {
+    content: "📂  Upload Inventory CSV";
 }
 
 /* ── Controls row (legacy, kept for other uses) ── */
@@ -389,11 +410,9 @@ with controls_container:
                 st.markdown('<div class="ctrl-label-dark">📅 Safety Stock Target (days)</div>', unsafe_allow_html=True)
                 safety_stock_days = st.slider("Safety", 3, 21, 7, label_visibility="collapsed")
 
-    # Upload CSV — merged into one box
+    # Upload CSV — single wide button box
     with right_ctrl:
         with st.container(border=True):
-            st.markdown('<div class="ctrl-label-dark">📂 Upload Inventory CSV</div>', unsafe_allow_html=True)
-            st.markdown('<div class="upload-sub">Drop your weekly POS export to replace demo data.</div>', unsafe_allow_html=True)
             uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
 
 # ── Data ──────────────────────────────────────────────────────────────────────

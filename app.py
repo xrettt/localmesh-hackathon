@@ -220,8 +220,24 @@ section.main { background: #ede9fe !important; }
 }
 /* Hide the generic SVG/span text and replace with our label */
 [data-testid="stFileUploaderDropzone"] button span { display: none !important; }
-[data-testid="stFileUploaderDropzone"] button::after {
+[data-testid="stFileUploaderDropzone"] button {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.25rem !important;
+}
+[data-testid="stFileUploaderDropzone"] button::before {
     content: "📂  Upload Inventory CSV";
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+[data-testid="stFileUploaderDropzone"] button::after {
+    content: "CSV only · max 200 MB";
+    font-size: 0.72rem;
+    font-weight: 400;
+    opacity: 0.75;
+    letter-spacing: 0.02em;
 }
 
 /* ── Controls row (legacy, kept for other uses) ── */

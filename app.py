@@ -1,3 +1,6 @@
+import random
+import string
+from datetime import datetime
 import pandas as pd
 import streamlit as st
 from utils import convert_df_to_csv, load_default_data, process_inventory, highlight_critical
@@ -547,8 +550,19 @@ elif active == "matchmaker":
             </div>""", unsafe_allow_html=True)
 
         if st.button("🚀 Request Transfer from Nearest Store", type="primary", use_container_width=True):
+            ticket_id  = "TRF-" + "".join(random.choices(string.ascii_uppercase + string.digits, k=8))
+            issued_at  = datetime.now().strftime("%B %d, %Y  %H:%M:%S")
+            st.session_state["transfer_ticket"] = {
+                "id":       ticket_id,
+                "item":     selected,
+                "qty":      int(row["Suggested_Action_Qty"]),
+                "from_store": "Main Street Collectibles",
+                "to_store": store_name,
+                "issued":   issued_at,
+            }
+            # top toast
             st.markdown(f"""
-            <div class="top-toast">✅ Transfer for <strong>{selected}</strong> sent to <strong>Main Street Collectibles</strong>! Courier ticket generated.</div>
+            <div class="top-toast">✅ Transfer for <strong>{selected}</strong> sent to <strong>Main Street Collectibles</strong>! Ticket <strong>{ticket_id}</strong> generated.</div>
             <style>
             .top-toast {{
                 position: fixed;
@@ -574,6 +588,97 @@ elif active == "matchmaker":
             }}
             </style>
             """, unsafe_allow_html=True)
+
+        # ── Receipt card (persists via session_state) ──────────────────────────
+        if "transfer_ticket" in st.session_state:
+            t = st.session_state["transfer_ticket"]
+            receipt_txt = f"""
+LocalMesh — Transfer Request Receipt
+======================================
+Ticket ID   : {t['id']}
+Issued At   : {t['issued']}
+
+Item        : {t['item']}
+Qty Requested: {t['qty']} units
+From Store  : {t['from_store']}
+To Store    : {t['to_store']}
+
+Status      : PENDING COURIER PICKUP
+======================================
+This receipt was generated automatically by LocalMesh.
+Keep this ticket ID for tracking purposes.
+""".strip()
+
+            st.markdown(f"""
+            <div class="receipt-card">
+                <div class="receipt-header">
+                    <span class="receipt-logo">🛍️ LocalMesh</span>
+                    <span class="receipt-badge">Transfer Receipt</span>
+                </div>
+                <div class="receipt-ticket">Ticket&nbsp;#{t['id']}</div>
+                <div class="receipt-grid">
+                    <div class="receipt-row"><span class="rl">Item</span><span class="rv">{t['item']}</span></div>
+                    <div class="receipt-row"><span class="rl">Qty Requested</span><span class="rv">{t['qty']} units</span></div>
+                    <div class="receipt-row"><span class="rl">From Store</span><span class="rv">{t['from_store']}</span></div>
+                    <div class="receipt-row"><span class="rl">To Store</span><span class="rv">{t['to_store']}</span></div>
+                    <div class="receipt-row"><span class="rl">Issued At</span><span class="rv">{t['issued']}</span></div>
+                    <div class="receipt-row"><span class="rl">Status</span><span class="rv receipt-status">⏳ Pending Courier Pickup</span></div>
+                </div>
+            </div>
+            <style>
+            .receipt-card {{
+                background: #fff;
+                border: 1.5px solid #ddd6fe;
+                border-radius: 16px;
+                padding: 1.5rem 1.75rem;
+                margin-top: 1.25rem;
+                box-shadow: 0 4px 18px rgba(79,70,229,0.08);
+            }}
+            .receipt-header {{
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 0.75rem;
+            }}
+            .receipt-logo {{ font-weight: 800; font-size: 1rem; color: #1a202c; }}
+            .receipt-badge {{
+                background: #ede9fe;
+                color: #4f46e5;
+                font-size: 0.72rem;
+                font-weight: 700;
+                padding: 0.25rem 0.75rem;
+                border-radius: 999px;
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+            }}
+            .receipt-ticket {{
+                font-size: 1.5rem;
+                font-weight: 800;
+                color: #4f46e5;
+                letter-spacing: 0.04em;
+                margin-bottom: 1rem;
+            }}
+            .receipt-grid {{ display: flex; flex-direction: column; gap: 0.45rem; }}
+            .receipt-row {{
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.88rem;
+                border-bottom: 1px dashed #e2e8f0;
+                padding-bottom: 0.35rem;
+            }}
+            .rl {{ color: #718096; font-weight: 500; }}
+            .rv {{ color: #1a202c; font-weight: 600; text-align: right; }}
+            .receipt-status {{ color: #d97706; }}
+            </style>
+            """, unsafe_allow_html=True)
+
+            st.download_button(
+                label="📄 Download Receipt (.txt)",
+                data=receipt_txt,
+                file_name=f"localmesh_{t['id']}.txt",
+                mime="text/plain",
+                use_container_width=True,
+            )
 
 # ── Export ────────────────────────────────────────────────────────────────────
 elif active == "export":

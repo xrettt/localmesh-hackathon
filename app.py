@@ -640,12 +640,12 @@ st.markdown(f"""
 <div class="banner">
     <span class="banner-brand">🛍️ LocalMesh</span>
     <nav class="banner-nav">
-        <a href="?tab=inventory"  target="_self" class="{cls('inventory')}" >📊 Inventory Health</a>
-        <a href="?tab=matchmaker" target="_self" class="{cls('matchmaker')}">🤝 P2P Matchmaker</a>
-        <a href="?tab=export"     target="_self" class="{cls('export')}">💾 Export Report</a>
+        <a href="?tab=inventory&session={st.session_state.get('session_token','')}"  target="_self" class="{cls('inventory')}" >📊 Inventory Health</a>
+        <a href="?tab=matchmaker&session={st.session_state.get('session_token','')}" target="_self" class="{cls('matchmaker')}">🤝 P2P Matchmaker</a>
+        <a href="?tab=export&session={st.session_state.get('session_token','')}"     target="_self" class="{cls('export')}">💾 Export Report</a>
     </nav>
     <span class="banner-badge">⚡ Hackathon Demo</span>
-    <a href="?tab={active}&profile=1" target="_self" class="profile-btn">
+    <a href="?tab={active}&session={st.session_state.get('session_token','')}&profile=1" target="_self" class="profile-btn">
         <span style="background:#4f46e5;color:#fff;border-radius:50%;
                      width:22px;height:22px;display:inline-flex;
                      align-items:center;justify-content:center;

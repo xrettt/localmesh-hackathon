@@ -1,24 +1,50 @@
 import hashlib
 import json
+import secrets
 from pathlib import Path
 
 import streamlit as st
-import streamlit.components.v1 as components
 
-USERS_FILE  = Path("users.json")
-COOKIE_NAME = "lm_session_email"
-COOKIE_DAYS = 30
+USERS_FILE    = Path("users.json")
+SESSIONS_FILE = Path("sessions.json")
 
 
-def _set_cookie(email: str) -> None:
-    """Write the auth cookie via JS (runs in the parent frame)."""
-    max_age = COOKIE_DAYS * 24 * 3600
-    components.html(
-        f"<script>window.parent.document.cookie="
-        f"'{COOKIE_NAME}={email}; path=/; max-age={max_age}; SameSite=Lax';"
-        f"</script>",
-        height=0,
-    )
+# ── Session store ─────────────────────────────────────────────────────────────
+
+def _load_sessions() -> dict:
+    if SESSIONS_FILE.exists():
+        return json.loads(SESSIONS_FILE.read_text())
+    return {}
+
+
+def _save_sessions(sessions: dict) -> None:
+    SESSIONS_FILE.write_text(json.dumps(sessions, indent=2))
+
+
+def create_session(email: str, record: dict) -> str:
+    """Persist a new session token and return it."""
+    token = secrets.token_urlsafe(16)
+    sessions = _load_sessions()
+    sessions[token] = {
+        "email":   email.lower(),
+        "company": record["company"],
+        "store":   record.get("store", record["company"]),
+    }
+    _save_sessions(sessions)
+    return token
+
+
+def _restore_from_token(token: str) -> bool:
+    """Populate st.session_state from a saved token. Returns True on success."""
+    data = _load_sessions().get(token)
+    if not data:
+        return False
+    st.session_state.authenticated = True
+    st.session_state.user_company  = data["company"]
+    st.session_state.user_store    = data["store"]
+    st.session_state.user_email    = data["email"]
+    st.session_state.session_token = token
+    return True
 
 
 # ── Persistence ───────────────────────────────────────────────────────────────
@@ -85,17 +111,10 @@ def require_auth() -> None:
     if st.session_state.get("authenticated"):
         return  # already in — let the app render
 
-    # ── Restore session from cookie (synchronous — reads HTTP request headers) ─
-    saved_email = st.context.cookies.get(COOKIE_NAME)
-    if saved_email:
-        users = _load_users()
-        record = users.get(saved_email.lower())
-        if record:
-            st.session_state.authenticated = True
-            st.session_state.user_company  = record["company"]
-            st.session_state.user_store    = record.get("store", record["company"])
-            st.session_state.user_email    = saved_email.lower()
-            return  # let the app render; no rerun needed
+    # ── Restore session from URL token (synchronous, no cookies needed) ────────
+    token = st.query_params.get("session", "")
+    if token and _restore_from_token(token):
+        return  # session restored — let the app render
 
     # ── Page CSS (matches main app palette) ──────────────────────────────────
     st.markdown("""
@@ -257,11 +276,12 @@ def require_auth() -> None:
             if st.button("Get started", type="primary", key="su_btn"):
                 ok, result = register(company, store_su, email_su, pw_su)
                 if ok:
+                    tok = create_session(email_su.lower(), result)
                     st.session_state.authenticated = True
                     st.session_state.user_company  = result["company"]
                     st.session_state.user_store    = result["store"]
                     st.session_state.user_email    = email_su.lower()
-                    _set_cookie(email_su.lower())
+                    st.session_state.session_token = tok
                     st.rerun()
                 else:
                     st.error(result)
@@ -288,11 +308,12 @@ def require_auth() -> None:
             if st.button("Sign in", type="primary", key="li_btn"):
                 ok, result = login(email_li, pw_li)
                 if ok:
+                    tok = create_session(email_li.lower(), result)
                     st.session_state.authenticated = True
                     st.session_state.user_company  = result["company"]
                     st.session_state.user_store    = result["store"]
                     st.session_state.user_email    = email_li.lower()
-                    _set_cookie(email_li.lower())
+                    st.session_state.session_token = tok
                     st.rerun()
                 else:
                     st.error(result)

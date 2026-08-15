@@ -30,7 +30,52 @@ Status       : PENDING COURIER PICKUP
 This receipt was generated automatically by LocalMesh.
 Keep this ticket ID for tracking purposes."""
 
-    st.code(receipt_txt, language=None)
+    rows_html = "".join(f"""
+        <div style="display:flex;justify-content:space-between;align-items:center;
+                    padding:0.55rem 0;border-bottom:1px dashed #ddd6fe;font-size:0.9rem;">
+            <span style="color:#718096;font-weight:500;">{label}</span>
+            <span style="color:#1a202c;font-weight:600;text-align:right;">{value}</span>
+        </div>""" for label, value in [
+        ("Item",            t["item"]),
+        ("Qty Requested",   f"{t['qty']} units"),
+        ("From Store",      t["from_store"]),
+        ("To Store",        t["to_store"]),
+        ("Issued At",       t["issued"]),
+    ])
+
+    st.markdown(f"""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    [data-testid="stDialog"] * {{ font-family: 'Plus Jakarta Sans', sans-serif !important; }}
+    </style>
+    <div style="background:#fff;border:1.5px solid #ddd6fe;border-radius:16px;
+                padding:1.5rem 1.75rem;box-shadow:0 4px 18px rgba(79,70,229,0.08);">
+
+        <!-- Header row -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+            <span style="font-weight:800;font-size:1rem;color:#1a202c;">🛍️ LocalMesh</span>
+            <span style="background:#ede9fe;color:#4f46e5;font-size:0.7rem;font-weight:700;
+                         padding:0.25rem 0.8rem;border-radius:999px;letter-spacing:0.06em;
+                         text-transform:uppercase;">Transfer Receipt</span>
+        </div>
+
+        <!-- Ticket ID -->
+        <div style="font-size:1.55rem;font-weight:800;color:#4f46e5;
+                    letter-spacing:0.04em;margin-bottom:0.25rem;">#{t['id']}</div>
+        <div style="font-size:0.78rem;color:#718096;margin-bottom:1.1rem;">
+            Generated {t['issued']}
+        </div>
+
+        <!-- Field rows -->
+        {rows_html}
+
+        <!-- Status pill -->
+        <div style="margin-top:1rem;display:flex;align-items:center;gap:0.6rem;">
+            <span style="background:#fef9c3;color:#92400e;font-size:0.78rem;font-weight:700;
+                         padding:0.3rem 0.9rem;border-radius:999px;">⏳ Pending Courier Pickup</span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.download_button(
         label="📄 Download Receipt (.txt)",

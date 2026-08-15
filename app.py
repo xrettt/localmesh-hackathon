@@ -138,15 +138,67 @@ section.main { background: #ede9fe !important; }
 [data-testid="baseButton-secondary"],
 [data-baseweb="input"] { border-radius: 12px !important; }
 
-/* ── Controls box (native st.container border=True) ── */
+/* ── Controls box (dark purple) ── */
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background: #ffffff !important;
-    border: 1px solid #ddd6fe !important;
+    background: #3b1f8c !important;
+    border: none !important;
     border-radius: 20px !important;
-    box-shadow: 0 1px 4px rgba(79,70,229,0.06) !important;
+    box-shadow: 0 4px 16px rgba(59,31,140,0.25) !important;
+    padding: 0.25rem 0.5rem !important;
 }
 
-/* ── Controls row ── */
+/* ── Selectbox inside dark box ── */
+[data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="select"] > div {
+    background: rgba(255,255,255,0.12) !important;
+    border-color: rgba(255,255,255,0.2) !important;
+    border-radius: 12px !important;
+    color: #fff !important;
+    min-height: 3rem !important;
+    font-size: 0.95rem !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="select"] svg { fill: #fff !important; }
+
+/* ── Slider inside dark box ── */
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stSlider"] {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stSlider"] [data-baseweb="slider"] [role="slider"] {
+    background: #fff !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stSlider"] div[data-testid="stTickBarMin"],
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stSlider"] div[data-testid="stTickBarMax"] {
+    color: rgba(255,255,255,0.6) !important;
+}
+
+/* ── Labels inside dark box ── */
+.ctrl-label-dark {
+    font-size: 0.67rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.4rem;
+}
+
+/* ── Upload card (outside box) ── */
+.upload-card {
+    margin-bottom: 0.5rem;
+}
+.upload-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 0.2rem;
+}
+.upload-sub {
+    font-size: 0.75rem;
+    color: #718096;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+/* ── Controls row (legacy, kept for other uses) ── */
 .ctrl-label {
     font-size: 0.67rem;
     font-weight: 700;
@@ -288,20 +340,28 @@ st.divider()
 
 # ── Controls (filled first so widget values are available for data) ───────────
 with controls_container:
-    with st.container(border=True):
-        c1, c2, c3, c4 = st.columns([2, 2, 1, 1], gap="medium")
-        with c1:
-            st.markdown('<div class="ctrl-label">🏪 Store Profile</div>', unsafe_allow_html=True)
-            store_name = st.selectbox("Store", ["Downtown Books & Comics", "Neighborhood Hobby Shop", "Metro Boardgame Cafe"], label_visibility="collapsed")
-        with c2:
-            st.markdown('<div class="ctrl-label">📅 Safety Stock Target (days)</div>', unsafe_allow_html=True)
-            safety_stock_days = st.slider("Safety", 3, 21, 7, label_visibility="collapsed")
-        with c3:
-            st.markdown('<div class="ctrl-label">📂 Upload CSV</div>', unsafe_allow_html=True)
-            uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
-        with c4:
-            st.markdown('<div class="ctrl-label">&nbsp;</div>', unsafe_allow_html=True)
-            st.caption("Demo data" if "uploaded_file" not in dir() or uploaded_file is None else "✅ CSV loaded")
+    left_ctrl, right_ctrl = st.columns([3, 2], gap="large")
+
+    # Dark purple box — store profile + safety stock only
+    with left_ctrl:
+        with st.container(border=True):
+            ca, cb = st.columns(2, gap="large")
+            with ca:
+                st.markdown('<div class="ctrl-label-dark">🏪 Store Profile</div>', unsafe_allow_html=True)
+                store_name = st.selectbox("Store", ["Downtown Books & Comics", "Neighborhood Hobby Shop", "Metro Boardgame Cafe"], label_visibility="collapsed")
+            with cb:
+                st.markdown('<div class="ctrl-label-dark">📅 Safety Stock Target (days)</div>', unsafe_allow_html=True)
+                safety_stock_days = st.slider("Safety", 3, 21, 7, label_visibility="collapsed")
+
+    # Upload CSV — outside the box, right column aligned with KPI box
+    with right_ctrl:
+        st.markdown("""
+        <div class="upload-card">
+            <div class="upload-title">📂 Upload Inventory CSV</div>
+            <div class="upload-sub">Drop your weekly POS export to replace demo data.</div>
+        </div>
+        """, unsafe_allow_html=True)
+        uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
 
 # ── Data ──────────────────────────────────────────────────────────────────────
 df = pd.read_csv(uploaded_file) if uploaded_file else load_default_data()

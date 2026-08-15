@@ -1,10 +1,11 @@
 import numpy as np
 import pandas as pd
 import streamlit as st
-from utils import convert_df_to_csv, load_default_data, process_inventory
+from utils import convert_df_to_csv, load_default_data, process_inventory, highlight_critical
 
 st.set_page_config(
-    page_title="LocalMesh: Retail Inventory Rebalancer", layout="wide"
+    
+    page_title="LocalMesh: Retail Inventory Rebalancer", layout="wide", initial_sidebar_state="expanded"
 )
 
 st.title("🛍️ LocalMesh: Cross-Store Retail Rebalancing Engine")
@@ -135,9 +136,9 @@ st.dataframe(
             "Status",
             "Suggested_Action_Qty",
         ]
-    ].style.format(
-        {"Daily_Velocity": "{:.2f}", "Days_Remaining": "{:.1f} days"}
-    ),
+    ]
+    .style.apply(highlight_critical, axis=1)
+    .format({"Daily_Velocity": "{:.2f}", "Days_Remaining": "{:.1f} days"}),
     use_container_width=True,
 )
 

@@ -12,15 +12,78 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    /* Hide sidebar toggle and sidebar entirely */
+    /* ── Reset & base ── */
     [data-testid="stSidebar"],
     [data-testid="collapsedControl"] { display: none !important; }
 
-    /* General page */
-    [data-testid="stAppViewContainer"] { background: #f5f7fa; }
-    [data-testid="stMain"] { padding-top: 1rem; }
+    /* Hide Streamlit's own top header bar */
+    [data-testid="stHeader"] { display: none !important; }
 
-    /* Metric cards */
+    html, body,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"],
+    [data-testid="stMainBlockContainer"],
+    section.main { background: #f0f2f8 !important; }
+
+    /* Push content below fixed banner */
+    [data-testid="stMain"] { padding-top: 4.5rem !important; }
+
+    /* ── Top banner ── */
+    .top-banner {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: linear-gradient(90deg, #1a1f36 0%, #2d3561 100%);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2.5rem;
+        height: 60px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .top-banner .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+    }
+    .top-banner .tagline {
+        font-size: 0.8rem;
+        color: #a0aec0;
+        font-weight: 400;
+    }
+    .top-banner .badge {
+        background: rgba(255,255,255,0.12);
+        color: #e2e8f0;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.15);
+        letter-spacing: 0.03em;
+    }
+
+    /* ── Page title area ── */
+    .page-title {
+        margin-bottom: 1.5rem;
+    }
+    .page-title h2 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin: 0 0 0.2rem 0;
+        letter-spacing: -0.02em;
+    }
+    .page-title p {
+        font-size: 0.875rem;
+        color: #718096;
+        margin: 0;
+    }
+
+    /* ── Metric cards ── */
     [data-testid="metric-container"] {
         background: #ffffff;
         border: 1px solid #e2e8f0;
@@ -40,13 +103,13 @@ st.markdown(
         color: #1a202c !important;
     }
 
-    /* Control bar */
+    /* ── Control bar ── */
     .control-bar {
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 14px;
         padding: 1.1rem 1.5rem;
-        margin-bottom: 1.25rem;
+        margin-bottom: 1.5rem;
         box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
     .control-bar-label {
@@ -58,7 +121,7 @@ st.markdown(
         margin-bottom: 0.3rem;
     }
 
-    /* Tabs */
+    /* ── Tabs ── */
     [data-testid="stTabs"] [role="tablist"] {
         border-bottom: 2px solid #e2e8f0;
         gap: 0.5rem;
@@ -75,7 +138,7 @@ st.markdown(
         border-bottom: 2px solid #4f46e5;
     }
 
-    /* Section headers */
+    /* ── Section headers ── */
     .section-header {
         font-size: 1rem;
         font-weight: 700;
@@ -84,18 +147,7 @@ st.markdown(
         letter-spacing: -0.01em;
     }
 
-    /* Hero banner */
-    .hero {
-        background: linear-gradient(135deg, #1a1f36 0%, #2d3561 100%);
-        border-radius: 16px;
-        padding: 1.75rem 2.5rem;
-        margin-bottom: 1.25rem;
-        color: white;
-    }
-    .hero h1 { font-size: 1.65rem; font-weight: 800; margin: 0 0 0.2rem 0; color: white; }
-    .hero p  { font-size: 0.9rem; color: #a0aec0; margin: 0; }
-
-    /* Partner store cards */
+    /* ── Partner store cards ── */
     .store-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
@@ -107,8 +159,8 @@ st.markdown(
         align-items: center;
         box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
-    .store-card .name  { font-weight: 600; color: #1a202c; font-size: 0.95rem; }
-    .store-card .meta  { font-size: 0.8rem; color: #718096; margin-top: 0.15rem; }
+    .store-card .name { font-weight: 600; color: #1a202c; font-size: 0.95rem; }
+    .store-card .meta { font-size: 0.8rem; color: #718096; margin-top: 0.15rem; }
     .store-card .badge {
         background: #ebf8ff;
         color: #2b6cb0;
@@ -118,7 +170,7 @@ st.markdown(
         border-radius: 999px;
     }
 
-    /* Download button */
+    /* ── Download button ── */
     [data-testid="stDownloadButton"] button {
         background: #4f46e5;
         color: white;
@@ -129,22 +181,34 @@ st.markdown(
     }
     [data-testid="stDownloadButton"] button:hover { background: #4338ca; }
 
-    /* Alerts */
+    /* ── Misc ── */
     [data-testid="stAlert"] { border-radius: 10px; }
-
-    /* Hide Streamlit branding */
     #MainMenu, footer { visibility: hidden; }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# ── Hero ──────────────────────────────────────────────────────────────────────
+# ── Top Banner ────────────────────────────────────────────────────────────────
 st.markdown(
     """
-    <div class="hero">
-        <h1>🛍️ LocalMesh Rebalancing Engine</h1>
-        <p>Solve local supply chain bottlenecks by pooling surplus inventory across independent neighborhood retailers.</p>
+    <div class="top-banner">
+        <div class="brand">
+            🛍️&nbsp; LocalMesh
+            <span class="tagline">Cross-Store Retail Rebalancing Engine</span>
+        </div>
+        <div class="badge">⚡ Hackathon Demo</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# ── Page title ────────────────────────────────────────────────────────────────
+st.markdown(
+    """
+    <div class="page-title">
+        <h2>Inventory Dashboard</h2>
+        <p>Monitor stock health, flag critical items, and coordinate local transfers across your retail network.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -288,7 +352,7 @@ with tab_matchmaker:
         item_row = critical_items[critical_items["Product_Name"] == selected_sku].iloc[0]
 
         m1, m2, m3 = st.columns(3)
-        m1.metric("Units on Hand",     int(item_row["Current_Stock"]))
+        m1.metric("Units on Hand",      int(item_row["Current_Stock"]))
         m2.metric("Days of Stock Left", f"{item_row['Days_Remaining']:.1f}")
         m3.metric("Units Needed",       int(item_row["Suggested_Action_Qty"]))
 

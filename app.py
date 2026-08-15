@@ -1,9 +1,14 @@
+import io
 import random
 import string
 from datetime import datetime
+from pathlib import Path
 import pandas as pd
 import streamlit as st
 from auth import require_auth
+
+UPLOADS_DIR = Path("uploads")
+UPLOADS_DIR.mkdir(exist_ok=True)
 from transfer_log import save_request, get_sent, get_received
 from send_email import send_transfer_notification
 from utils import convert_df_to_csv, load_default_data, process_inventory, highlight_critical
@@ -687,8 +692,22 @@ with upload_container:
     st.markdown('<div class="upload-btn-gap"></div>', unsafe_allow_html=True)
     uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
 
-# ── Data ──────────────────────────────────────────────────────────────────────
-df = pd.read_csv(uploaded_file) if uploaded_file else load_default_data()
+# ── Data — persist uploaded CSV across tab navigation ─────────────────────────
+_tok = st.session_state.get("session_token", "")
+_upload_path = UPLOADS_DIR / f"{_tok}.csv" if _tok else None
+
+if uploaded_file is not None:
+    # New file just uploaded — save to disk so it survives tab changes
+    _csv_bytes = uploaded_file.read()
+    if _upload_path:
+        _upload_path.write_bytes(_csv_bytes)
+    df = pd.read_csv(io.BytesIO(_csv_bytes))
+elif _upload_path and _upload_path.exists():
+    # Returning from another tab — restore previously uploaded CSV
+    df = pd.read_csv(_upload_path)
+else:
+    df = load_default_data()
+
 df = process_inventory(df, safety_stock_days)
 
 n_critical = len(df[df["Status"] == "🚨 CRITICAL STOCKOUT RISK"])

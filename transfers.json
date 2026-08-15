@@ -9,5 +9,16 @@
     "user_email": "prajankarthik546@gmail.com",
     "user_company": "EKAL Vidyalay",
     "status": "Pending Courier Pickup"
+  },
+  {
+    "ticket_id": "TRF-631L9IE6",
+    "item": "Manga Vol. 1",
+    "qty": 5,
+    "from_store": "Main Street Collectibles",
+    "to_store": "Downtown Books & Comics",
+    "issued": "August 15, 2026  18:57:39",
+    "user_email": "prajankarthik546@gmail.com",
+    "user_company": "EKAL Vidyalay",
+    "status": "Pending Courier Pickup"
   }
 ]

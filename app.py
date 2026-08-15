@@ -20,65 +20,65 @@ st.markdown("""
 [data-testid="stHeader"],
 #MainMenu, footer { display: none !important; visibility: hidden !important; }
 
-/* Uniform background */
+/* Uniform light-purple background */
 html, body,
 [data-testid="stAppViewContainer"],
 [data-testid="stMain"],
 [data-testid="stMainBlockContainer"],
-section.main { background: #f0f2f8 !important; }
+section.main { background: #ede9fe !important; }
 
 /* Remove Streamlit default top padding */
 [data-testid="stMain"]             { padding-top: 0 !important; }
-[data-testid="stMainBlockContainer"] { padding-top: 60px !important; padding-bottom: 1rem !important; }
+[data-testid="stMainBlockContainer"] { padding-top: 76px !important; padding-bottom: 1rem !important; }
 
 /* ── Banner ── */
 .banner {
     position: fixed;
     top: 0; left: 0; right: 0;
     z-index: 9999;
-    height: 56px;
-    background: linear-gradient(90deg, #1a1f36 0%, #2d3561 100%);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    height: 72px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.10);
     display: flex;
     align-items: center;
     padding: 0 1.75rem;
     gap: 0;
 }
 .banner-brand {
-    font-size: 1rem;
+    font-size: 1.5rem;
     font-weight: 800;
-    color: #fff;
-    letter-spacing: -0.02em;
+    color: #1a1f36;
+    letter-spacing: -0.03em;
     white-space: nowrap;
-    margin-right: 2rem;
+    margin-right: 2.5rem;
     text-decoration: none;
 }
 .banner-tagline { font-size: 0.72rem; color: #94a3b8; font-weight: 400; }
-.banner-nav { display: flex; align-items: stretch; height: 56px; flex: 1; }
+.banner-nav { display: flex; align-items: stretch; height: 72px; flex: 1; }
 .banner-nav a {
     display: flex;
     align-items: center;
     padding: 0 1.1rem;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 600;
-    color: #94a3b8;
+    color: #64748b;
     text-decoration: none;
     border-bottom: 3px solid transparent;
     transition: color 0.15s, border-color 0.15s;
     white-space: nowrap;
     cursor: pointer;
 }
-.banner-nav a:hover  { color: #fff; border-bottom-color: rgba(255,255,255,0.25); }
-.banner-nav a.active { color: #fff; border-bottom-color: #818cf8; }
+.banner-nav a:hover  { color: #1a1f36; border-bottom-color: rgba(79,70,229,0.3); }
+.banner-nav a.active { color: #4f46e5; border-bottom-color: #4f46e5; }
 .banner-badge {
     margin-left: auto;
-    background: rgba(255,255,255,0.1);
-    color: #e2e8f0;
+    background: #ede9fe;
+    color: #4f46e5;
     font-size: 0.68rem;
-    font-weight: 600;
+    font-weight: 700;
     padding: 0.2rem 0.65rem;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.15);
+    border: 1px solid #c4b5fd;
     white-space: nowrap;
 }
 
@@ -146,7 +146,7 @@ def cls(tab_id):
 
 st.markdown(f"""
 <div class="banner">
-    <span class="banner-brand">🛍️ LocalMesh <span class="banner-tagline"> · Cross-Store Retail Rebalancer</span></span>
+    <span class="banner-brand">🛍️ LocalMesh</span>
     <nav class="banner-nav">
         <a class="{cls('inventory')}"  onclick="window.location.href='?tab=inventory';  return false;">📊 Inventory Health</a>
         <a class="{cls('matchmaker')}" onclick="window.location.href='?tab=matchmaker'; return false;">🤝 P2P Matchmaker</a>

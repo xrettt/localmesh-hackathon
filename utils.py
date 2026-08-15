@@ -76,8 +76,9 @@ def convert_df_to_csv(dataframe):
   return dataframe.to_csv(index=False).encode("utf-8")
 
 def highlight_critical(row):
-    """Highlights rows red if Days_Remaining is less than 3"""
-    # Safety check to make sure the column exists before styling
-    if "Days_Remaining" in row and row["Days_Remaining"] < 3.0:
+    """Highlights rows red if Days_Remaining (or renamed 'Days Left') is less than 3"""
+    # Support both the original column name and the renamed display version
+    days_col = next((c for c in ("Days_Remaining", "Days Left") if c in row.index), None)
+    if days_col and row[days_col] < 3.0:
         return ["background-color: rgba(255, 75, 75, 0.2)"] * len(row)
     return [""] * len(row)

@@ -106,7 +106,43 @@ def require_auth() -> None:
         box-shadow: 0 0 0 3px rgba(79,70,229,0.15) !important;
     }
 
-    /* Primary button */
+    /* Password visibility toggle — replace text with eye SVG icon */
+    [data-testid="stTextInput"] button {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 0.4rem !important;
+        cursor: pointer !important;
+        font-size: 0 !important;
+        width: 30px !important;
+        height: 30px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: transparent !important;
+    }
+    [data-testid="stTextInput"] button::after {
+        content: '' !important;
+        display: block !important;
+        width: 18px !important;
+        height: 18px !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        background-size: contain !important;
+    }
+    /* Eye-open: password is hidden, click to reveal */
+    [data-testid="stTextInput"]:has(input[type="password"]) button::after {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") !important;
+    }
+    /* Eye-slash: password is visible, click to hide */
+    [data-testid="stTextInput"]:has(input[type="text"]) button::after {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24'/%3E%3Cline x1='1' y1='1' x2='23' y2='23'/%3E%3C/svg%3E") !important;
+    }
+
+    /* Primary button — no surrounding white box */
+    [data-testid="stButton"] {
+        background: transparent !important;
+    }
     [data-testid="stButton"] > button[kind="primary"] {
         background: #4f46e5 !important;
         color: #fff !important;
@@ -117,6 +153,7 @@ def require_auth() -> None:
         font-weight: 700 !important;
         width: 100% !important;
         margin-top: 0.5rem !important;
+        box-shadow: none !important;
     }
     [data-testid="stButton"] > button[kind="primary"]:hover {
         background: #4338ca !important;
@@ -157,7 +194,7 @@ def require_auth() -> None:
     """, unsafe_allow_html=True)
 
     # ── Card wrapper ──────────────────────────────────────────────────────────
-    with st.container(border=True):
+    with st.container(border=False):
         tab_signup, tab_login = st.tabs(["Sign Up", "Log In"])
 
         # ── Sign Up ───────────────────────────────────────────────────────────

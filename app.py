@@ -187,9 +187,9 @@ st.markdown(f"""
 <div class="banner">
     <span class="banner-brand">🛍️ LocalMesh</span>
     <nav class="banner-nav">
-        <a class="{cls('inventory')}"  onclick="window.location.href='?tab=inventory';  return false;">📊 Inventory Health</a>
-        <a class="{cls('matchmaker')}" onclick="window.location.href='?tab=matchmaker'; return false;">🤝 P2P Matchmaker</a>
-        <a class="{cls('export')}"     onclick="window.location.href='?tab=export';     return false;">💾 Export Report</a>
+        <a href="?tab=inventory"  class="{cls('inventory')}" >📊 Inventory Health</a>
+        <a href="?tab=matchmaker" class="{cls('matchmaker')}">🤝 P2P Matchmaker</a>
+        <a href="?tab=export"     class="{cls('export')}">💾 Export Report</a>
     </nav>
     <span class="banner-badge">⚡ Hackathon Demo</span>
 </div>

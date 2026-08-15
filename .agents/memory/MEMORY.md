@@ -1,1 +1,1 @@
-- [Streamlit cookie timing](streamlit-cookie-timing.md) — CookieManager (extra-streamlit-components) returns None on first render; need a _cookie_ready rerun before reading cookies.
+- [Streamlit cookie auth](streamlit-cookie-timing.md) — use st.context.cookies (sync) to read, JS via components.html to write; never use extra-streamlit-components CookieManager for auth gates (async timing issues).

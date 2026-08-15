@@ -1,19 +1,24 @@
 import hashlib
 import json
-from datetime import datetime, timedelta
 from pathlib import Path
 
-import extra_streamlit_components as stx
 import streamlit as st
+import streamlit.components.v1 as components
 
 USERS_FILE  = Path("users.json")
 COOKIE_NAME = "lm_session_email"
 COOKIE_DAYS = 30
 
 
-def _cookie_manager():
-    """Return a CookieManager instance (renders a hidden component)."""
-    return stx.CookieManager(key="lm_cookie_mgr")
+def _set_cookie(email: str) -> None:
+    """Write the auth cookie via JS (runs in the parent frame)."""
+    max_age = COOKIE_DAYS * 24 * 3600
+    components.html(
+        f"<script>window.parent.document.cookie="
+        f"'{COOKIE_NAME}={email}; path=/; max-age={max_age}; SameSite=Lax';"
+        f"</script>",
+        height=0,
+    )
 
 
 # ── Persistence ───────────────────────────────────────────────────────────────
@@ -77,23 +82,11 @@ def require_auth() -> None:
     Show the sign-up / login page and st.stop() until the user is authenticated.
     Sets st.session_state.authenticated, .user_company, .user_email on success.
     """
-    # Create cookie manager — it renders a hidden component and needs one
-    # rerun before cookie values are available (async browser fetch).
-    cm = _cookie_manager()
-
     if st.session_state.get("authenticated"):
         return  # already in — let the app render
 
-    # ── Give the CookieManager one rerun to load browser cookies ─────────────
-    # On the very first render of a new session the manager hasn't received
-    # the browser's cookie values yet. We set a flag and rerun immediately so
-    # the second call has real values.
-    if not st.session_state.get("_cookie_ready"):
-        st.session_state["_cookie_ready"] = True
-        st.rerun()
-
-    # ── Try to restore session from cookie ────────────────────────────────────
-    saved_email = cm.get(COOKIE_NAME)
+    # ── Restore session from cookie (synchronous — reads HTTP request headers) ─
+    saved_email = st.context.cookies.get(COOKIE_NAME)
     if saved_email:
         users = _load_users()
         record = users.get(saved_email.lower())
@@ -102,7 +95,7 @@ def require_auth() -> None:
             st.session_state.user_company  = record["company"]
             st.session_state.user_store    = record.get("store", record["company"])
             st.session_state.user_email    = saved_email.lower()
-            st.rerun()
+            return  # let the app render; no rerun needed
 
     # ── Page CSS (matches main app palette) ──────────────────────────────────
     st.markdown("""
@@ -268,8 +261,7 @@ def require_auth() -> None:
                     st.session_state.user_company  = result["company"]
                     st.session_state.user_store    = result["store"]
                     st.session_state.user_email    = email_su.lower()
-                    cm.set(COOKIE_NAME, email_su.lower(),
-                           expires_at=datetime.now() + timedelta(days=COOKIE_DAYS))
+                    _set_cookie(email_su.lower())
                     st.rerun()
                 else:
                     st.error(result)
@@ -300,8 +292,7 @@ def require_auth() -> None:
                     st.session_state.user_company  = result["company"]
                     st.session_state.user_store    = result["store"]
                     st.session_state.user_email    = email_li.lower()
-                    cm.set(COOKIE_NAME, email_li.lower(),
-                           expires_at=datetime.now() + timedelta(days=COOKIE_DAYS))
+                    _set_cookie(email_li.lower())
                     st.rerun()
                 else:
                     st.error(result)

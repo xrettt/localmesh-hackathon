@@ -138,9 +138,9 @@ section.main { background: #ede9fe !important; }
 [data-testid="baseButton-secondary"],
 [data-baseweb="input"] { border-radius: 12px !important; }
 
-/* ── Controls box — push down to align with the upload widget ── */
+/* ── Controls box — push both boxes further down ── */
 [data-testid="stVerticalBlockBorderWrapper"] {
-    margin-top: 3.5rem !important;
+    margin-top: 6rem !important;
 }
 
 /* ── Selectbox inside dark box ── */
@@ -389,15 +389,12 @@ with controls_container:
                 st.markdown('<div class="ctrl-label-dark">📅 Safety Stock Target (days)</div>', unsafe_allow_html=True)
                 safety_stock_days = st.slider("Safety", 3, 21, 7, label_visibility="collapsed")
 
-    # Upload CSV — outside the box, right column aligned with KPI box
+    # Upload CSV — merged into one box
     with right_ctrl:
-        st.markdown("""
-        <div class="upload-card">
-            <div class="upload-title">📂 Upload Inventory CSV</div>
-            <div class="upload-sub">Drop your weekly POS export to replace demo data.</div>
-        </div>
-        """, unsafe_allow_html=True)
-        uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
+        with st.container(border=True):
+            st.markdown('<div class="ctrl-label-dark">📂 Upload Inventory CSV</div>', unsafe_allow_html=True)
+            st.markdown('<div class="upload-sub">Drop your weekly POS export to replace demo data.</div>', unsafe_allow_html=True)
+            uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
 
 # ── Data ──────────────────────────────────────────────────────────────────────
 df = pd.read_csv(uploaded_file) if uploaded_file else load_default_data()

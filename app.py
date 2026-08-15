@@ -229,6 +229,7 @@ st.divider()
 
 # ── Inventory Health ──────────────────────────────────────────────────────────
 if active == "inventory":
+    st.markdown('<h1 style="font-size:2.2rem;font-weight:800;color:#1a202c;letter-spacing:-0.03em;margin:0 0 1rem 0;">Inventory Health</h1>', unsafe_allow_html=True)
     st.markdown('<p class="sh">Status Distribution</p>', unsafe_allow_html=True)
     status_counts = (
         df["Status"]
@@ -280,6 +281,7 @@ if active == "inventory":
 
 # ── P2P Matchmaker ────────────────────────────────────────────────────────────
 elif active == "matchmaker":
+    st.markdown('<h1 style="font-size:2.2rem;font-weight:800;color:#1a202c;letter-spacing:-0.03em;margin:0 0 1rem 0;">P2P Matchmaker</h1>', unsafe_allow_html=True)
     critical_items = df[df["Status"] == "🚨 CRITICAL STOCKOUT RISK"]
     if critical_items.empty:
         st.success("🎉 No critical stockouts right now.")
@@ -309,6 +311,7 @@ elif active == "matchmaker":
 
 # ── Export ────────────────────────────────────────────────────────────────────
 elif active == "export":
+    st.markdown('<h1 style="font-size:2.2rem;font-weight:800;color:#1a202c;letter-spacing:-0.03em;margin:0 0 1rem 0;">Export Report</h1>', unsafe_allow_html=True)
     st.dataframe(df, use_container_width=True, hide_index=True, height=360)
     st.download_button(
         "📥 Download Rebalance Action Plan (CSV)",

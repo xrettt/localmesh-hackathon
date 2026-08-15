@@ -138,13 +138,9 @@ section.main { background: #ede9fe !important; }
 [data-testid="baseButton-secondary"],
 [data-baseweb="input"] { border-radius: 12px !important; }
 
-/* ── Controls box (dark purple) ── */
+/* ── Controls box — push down to align with the upload widget ── */
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background: #3b1f8c !important;
-    border: none !important;
-    border-radius: 20px !important;
-    box-shadow: 0 4px 16px rgba(59,31,140,0.25) !important;
-    padding: 0.25rem 0.5rem !important;
+    margin-top: 3.5rem !important;
 }
 
 /* ── Selectbox inside dark box ── */
@@ -175,7 +171,7 @@ section.main { background: #ede9fe !important; }
 .ctrl-label-dark {
     font-size: 0.67rem;
     font-weight: 700;
-    color: rgba(255,255,255,0.7);
+    color: #1a202c;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: 0.4rem;
@@ -325,6 +321,37 @@ hr { border-color: #ddd6fe !important; }
 }
 </style>
 """, unsafe_allow_html=True)
+
+# ── Dark-box styles — st.html injects directly into page DOM after Emotion ────
+st.html("""
+<style>
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #3b1f8c !important;
+    border: none !important;
+    border-radius: 20px !important;
+    box-shadow: 0 4px 16px rgba(59,31,140,0.25) !important;
+    overflow: hidden !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"],
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHorizontalBlock"],
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="column"] {
+    background-color: transparent !important;
+    background: transparent !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="select"] > div {
+    background-color: rgba(255,255,255,0.15) !important;
+    border-color: rgba(255,255,255,0.25) !important;
+    border-radius: 12px !important;
+    min-height: 2.8rem !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="select"] svg {
+    fill: rgba(255,255,255,0.8) !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] .ctrl-label-dark {
+    color: rgba(255,255,255,0.75) !important;
+}
+</style>
+""")
 
 # ── Banner ────────────────────────────────────────────────────────────────────
 def cls(tab_id):

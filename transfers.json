@@ -20,5 +20,16 @@
     "user_email": "prajankarthik546@gmail.com",
     "user_company": "EKAL Vidyalay",
     "status": "Cancelled"
+  },
+  {
+    "ticket_id": "TRF-SZLRSI2R",
+    "item": "Manga Vol. 1",
+    "qty": 5,
+    "from_store": "Main Street Collectibles",
+    "to_store": "Downtown Books & Comics",
+    "issued": "August 15, 2026  20:00:26",
+    "user_email": "prajankarthik546@gmail.com",
+    "user_company": "EKAL Vidyalay",
+    "status": "Cancelled"
   }
 ]

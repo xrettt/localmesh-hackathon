@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 import pandas as pd
 import streamlit as st
-from auth import require_auth
+from auth import require_auth, delete_session
 
 UPLOADS_DIR = Path("uploads")
 UPLOADS_DIR.mkdir(exist_ok=True)
@@ -191,6 +191,17 @@ def profile_dialog():
       </div>
     </div>
     """)
+
+    # ── Log out ───────────────────────────────────────────────────────────────
+    if st.button("🚪 Log out", use_container_width=True):
+        tok = st.session_state.get("session_token", "")
+        if tok:
+            delete_session(tok)
+        for key in ["authenticated", "user_company", "user_store",
+                    "user_email", "session_token", "_cookie_ready"]:
+            st.session_state.pop(key, None)
+        st.query_params.clear()
+        st.rerun()
 
     # ── Request history ───────────────────────────────────────────────────────
     sent      = get_sent(email)

@@ -34,6 +34,13 @@ def create_session(email: str, record: dict) -> str:
     return token
 
 
+def delete_session(token: str) -> None:
+    """Remove a session token so it can no longer be used."""
+    sessions = _load_sessions()
+    sessions.pop(token, None)
+    _save_sessions(sessions)
+
+
 def _restore_from_token(token: str) -> bool:
     """Populate st.session_state from a saved token. Returns True on success."""
     data = _load_sessions().get(token)

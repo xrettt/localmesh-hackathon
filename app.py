@@ -313,7 +313,7 @@ section.main { background: #ede9fe !important; }
     white-space: nowrap;
 }
 .profile-btn {
-    margin-left: auto;
+    margin-left: 0.75rem;
     display: flex;
     align-items: center;
     gap: 0.45rem;

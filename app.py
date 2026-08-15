@@ -177,56 +177,44 @@ section.main { background: #ede9fe !important; }
     margin-bottom: 0.4rem;
 }
 
-/* ── Upload card (outside box) ── */
-.upload-card {
-    margin-bottom: 0.5rem;
-}
-.upload-title {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #1a202c;
-    margin-bottom: 0.2rem;
-}
-.upload-sub {
-    font-size: 0.75rem;
-    color: #718096;
-    margin-bottom: 0.5rem;
-    line-height: 1.4;
-}
+/* ── Upload button gap ── */
+.upload-btn-gap { height: 0.75rem; }
 
-/* ── File uploader — wide single button ── */
-/* Hide drag-and-drop instructions, keep only the clickable button */
+/* ── File uploader — full-width single button ── */
 [data-testid="stFileUploaderDropzoneInstructions"] { display: none !important; }
-/* Stretch the dropzone to fill the container */
+
+/* Force every ancestor wrapper to stretch full width */
+[data-testid="stFileUploader"],
+[data-testid="stFileUploader"] > div,
+[data-testid="stFileUploader"] section,
 [data-testid="stFileUploaderDropzone"] {
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
     padding: 0 !important;
     border: none !important;
     background: transparent !important;
+    display: block !important;
 }
+
 /* Full-width indigo upload button */
-[data-testid="stFileUploaderDropzone"] button {
-    width: 100% !important;
-    padding: 0.85rem 1rem !important;
-    border-radius: 14px !important;
-    background: #4f46e5 !important;
-    color: #fff !important;
-    font-size: 0.95rem !important;
-    font-weight: 700 !important;
-    border: none !important;
-    cursor: pointer !important;
-    letter-spacing: 0.01em !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-}
-/* Hide the generic SVG/span text and replace with our label */
-[data-testid="stFileUploaderDropzone"] button span { display: none !important; }
 [data-testid="stFileUploaderDropzone"] button {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 0.25rem !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 1rem !important;
+    border-radius: 14px !important;
+    background: #4f46e5 !important;
+    color: #fff !important;
+    border: none !important;
+    cursor: pointer !important;
 }
+[data-testid="stFileUploaderDropzone"] button span { display: none !important; }
 [data-testid="stFileUploaderDropzone"] button::before {
     content: "📂  Upload Inventory CSV";
     font-size: 0.95rem;
@@ -413,9 +401,8 @@ st.divider()
 
 # ── Controls (filled first so widget values are available for data) ───────────
 with controls_container:
-    left_ctrl, right_ctrl = st.columns([3, 2], gap="large")
-
-    # Dark purple box — store profile + safety stock only
+    # Store profile + safety stock — left-aligned box
+    left_ctrl, _ = st.columns([3, 2], gap="large")
     with left_ctrl:
         with st.container(border=True):
             ca, cb = st.columns(2, gap="large")
@@ -426,10 +413,9 @@ with controls_container:
                 st.markdown('<div class="ctrl-label-dark">📅 Safety Stock Target (days)</div>', unsafe_allow_html=True)
                 safety_stock_days = st.slider("Safety", 3, 21, 7, label_visibility="collapsed")
 
-    # Upload CSV — single wide button box
-    with right_ctrl:
-        with st.container(border=True):
-            uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
+    # Full-width upload button — no box, spans entire page width
+    st.markdown('<div class="upload-btn-gap"></div>', unsafe_allow_html=True)
+    uploaded_file = st.file_uploader("CSV", type=["csv"], label_visibility="collapsed")
 
 # ── Data ──────────────────────────────────────────────────────────────────────
 df = pd.read_csv(uploaded_file) if uploaded_file else load_default_data()

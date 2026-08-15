@@ -12,73 +12,125 @@ st.set_page_config(
 )
 
 # ── Transfer receipt modal ────────────────────────────────────────────────────
-@st.dialog("🛍️ Transfer Receipt", width="large")
+@st.dialog("Transfer Receipt", width="large")
 def receipt_dialog():
     t = st.session_state["transfer_ticket"]
-    receipt_txt = f"""LocalMesh — Transfer Request Receipt
-======================================
-Ticket ID    : {t['id']}
-Issued At    : {t['issued']}
 
-Item         : {t['item']}
-Qty Requested: {t['qty']} units
-From Store   : {t['from_store']}
-To Store     : {t['to_store']}
+    receipt_txt = (
+        f"LocalMesh — Transfer Request Receipt\n"
+        f"{'='*38}\n"
+        f"Ticket ID    : {t['id']}\n"
+        f"Issued At    : {t['issued']}\n\n"
+        f"Item         : {t['item']}\n"
+        f"Qty Requested: {t['qty']} units\n"
+        f"From Store   : {t['from_store']}\n"
+        f"To Store     : {t['to_store']}\n\n"
+        f"Status       : PENDING COURIER PICKUP\n"
+        f"{'='*38}\n"
+        f"Generated automatically by LocalMesh.\n"
+        f"Keep this ticket ID for tracking."
+    )
 
-Status       : PENDING COURIER PICKUP
-======================================
-This receipt was generated automatically by LocalMesh.
-Keep this ticket ID for tracking purposes."""
+    fields = [
+        ("Item",          t["item"]),
+        ("Qty Requested", f"{t['qty']} units"),
+        ("From Store",    t["from_store"]),
+        ("To Store",      t["to_store"]),
+        ("Issued At",     t["issued"]),
+    ]
+    rows_html = "".join(
+        f'<div class="r-row"><span class="r-label">{lbl}</span>'
+        f'<span class="r-value">{val}</span></div>'
+        for lbl, val in fields
+    )
 
-    rows_html = "".join(f"""
-        <div style="display:flex;justify-content:space-between;align-items:center;
-                    padding:0.55rem 0;border-bottom:1px dashed #ddd6fe;font-size:0.9rem;">
-            <span style="color:#718096;font-weight:500;">{label}</span>
-            <span style="color:#1a202c;font-weight:600;text-align:right;">{value}</span>
-        </div>""" for label, value in [
-        ("Item",            t["item"]),
-        ("Qty Requested",   f"{t['qty']} units"),
-        ("From Store",      t["from_store"]),
-        ("To Store",        t["to_store"]),
-        ("Issued At",       t["issued"]),
-    ])
-
-    st.markdown(f"""
+    st.html(f"""
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    [data-testid="stDialog"] * {{ font-family: 'Plus Jakarta Sans', sans-serif !important; }}
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+      .receipt-wrap {{
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: #ffffff;
+        border: 1.5px solid #ddd6fe;
+        border-radius: 18px;
+        padding: 1.6rem 1.8rem 1.4rem;
+        box-shadow: 0 6px 24px rgba(79,70,229,0.10);
+      }}
+      .r-top {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.1rem;
+      }}
+      .r-brand {{
+        font-size: 1rem;
+        font-weight: 800;
+        color: #1a202c;
+      }}
+      .r-badge {{
+        background: #ede9fe;
+        color: #4f46e5;
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 0.25rem 0.85rem;
+        border-radius: 999px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }}
+      .r-ticket {{
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: #4f46e5;
+        letter-spacing: 0.03em;
+        margin-bottom: 0.15rem;
+      }}
+      .r-meta {{
+        font-size: 0.76rem;
+        color: #a0aec0;
+        margin-bottom: 1.2rem;
+      }}
+      .r-divider {{
+        border: none;
+        border-top: 1.5px solid #ede9fe;
+        margin: 0 0 1rem 0;
+      }}
+      .r-row {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px dashed #e9d8fd;
+        font-size: 0.9rem;
+      }}
+      .r-label {{ color: #718096; font-weight: 500; }}
+      .r-value  {{ color: #1a202c; font-weight: 650; text-align: right; }}
+      .r-status {{
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 1rem;
+        background: #fef9c3;
+        color: #92400e;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 0.35rem 1rem;
+        border-radius: 999px;
+      }}
     </style>
-    <div style="background:#fff;border:1.5px solid #ddd6fe;border-radius:16px;
-                padding:1.5rem 1.75rem;box-shadow:0 4px 18px rgba(79,70,229,0.08);">
-
-        <!-- Header row -->
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
-            <span style="font-weight:800;font-size:1rem;color:#1a202c;">🛍️ LocalMesh</span>
-            <span style="background:#ede9fe;color:#4f46e5;font-size:0.7rem;font-weight:700;
-                         padding:0.25rem 0.8rem;border-radius:999px;letter-spacing:0.06em;
-                         text-transform:uppercase;">Transfer Receipt</span>
-        </div>
-
-        <!-- Ticket ID -->
-        <div style="font-size:1.55rem;font-weight:800;color:#4f46e5;
-                    letter-spacing:0.04em;margin-bottom:0.25rem;">#{t['id']}</div>
-        <div style="font-size:0.78rem;color:#718096;margin-bottom:1.1rem;">
-            Generated {t['issued']}
-        </div>
-
-        <!-- Field rows -->
-        {rows_html}
-
-        <!-- Status pill -->
-        <div style="margin-top:1rem;display:flex;align-items:center;gap:0.6rem;">
-            <span style="background:#fef9c3;color:#92400e;font-size:0.78rem;font-weight:700;
-                         padding:0.3rem 0.9rem;border-radius:999px;">⏳ Pending Courier Pickup</span>
-        </div>
+    <div class="receipt-wrap">
+      <div class="r-top">
+        <span class="r-brand">🛍️ LocalMesh</span>
+        <span class="r-badge">Transfer Receipt</span>
+      </div>
+      <div class="r-ticket">#{t['id']}</div>
+      <div class="r-meta">Generated {t['issued']}</div>
+      <hr class="r-divider">
+      {rows_html}
+      <div><span class="r-status">⏳ Pending Courier Pickup</span></div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     st.download_button(
-        label="📄 Download Receipt (.txt)",
+        label="📄 Download Receipt",
         data=receipt_txt,
         file_name=f"localmesh_{t['id']}.txt",
         mime="text/plain",
